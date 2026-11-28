@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 
-RAIZ=Path(__file__).resolve().parent
+from scripts._projeto import RAIZ, fonte as localizar_fonte, notebook as localizar_notebook, REQUISITOS_CPU
 
 
 def gerar():
@@ -76,7 +76,7 @@ SAIDA=DESTINO/"resumo"
 AMBIENTE=os.environ.copy()
 AMBIENTE.update(OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1",PYTHONIOENCODING="utf-8")
 ''')
-    pins=[s.strip() for s in (RAIZ/"requirements-stage3-cpu.txt").read_text(encoding="utf-8").splitlines()
+    pins=[s.strip() for s in REQUISITOS_CPU.read_text(encoding="utf-8").splitlines()
           if s.strip() and not s.startswith("#")]+["matplotlib==3.10.8"]
     verificador="""import json, sys
 from importlib.metadata import version, PackageNotFoundError
@@ -100,7 +100,7 @@ print("Dependências preparadas. Os experimentos rodam em processo separado.")
     for nome in ("dados_etapa2.py","tecnicas_etapa2.py","stage3_evaluation.py",
                  "preprocessamento_ordenado.py","comparar_preprocessamento_ordenado.py",
                  "relatar_preprocessamento_ordenado.py"):
-        original=(RAIZ/nome).read_bytes()
+        original=localizar_fonte(nome).read_bytes()
         fonte=original.decode("utf-8").replace("\r\n","\n")
         if "'''" in fonte:
             raise ValueError(f"Delimitador de fonte inesperado em {nome}")
@@ -152,7 +152,7 @@ display(Markdown((SAIDA/"diagnostico.md").read_text(encoding="utf-8")))
     nb={"cells":celulas,"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},
                                    "language_info":{"name":"python","version":"3.12"},"colab":{"provenance":[]}},
         "nbformat":4,"nbformat_minor":5}
-    destino=RAIZ/"03_preprocessamento_ordenado_colab.ipynb"
+    destino=localizar_notebook('03_preprocessamento_ordenado_colab.ipynb')
     destino.write_text(json.dumps(nb,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return destino
 

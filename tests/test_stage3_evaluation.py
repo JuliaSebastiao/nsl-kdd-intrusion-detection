@@ -10,7 +10,7 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 
 from dados_etapa2 import preparar_base
-from preparar_notebooks_etapa3 import NOTEBOOKS, sincronizar
+from scripts.preparar_notebooks_etapa3 import NOTEBOOKS, sincronizar
 from stage3_evaluation import (
     Configuracao, avaliar_divisao, calcular_metricas, criar_modelo,
     executar_avaliacao, planejar_divisoes, preparar_entrada, resultados_compativeis,

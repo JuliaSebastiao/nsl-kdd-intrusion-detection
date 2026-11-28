@@ -1,0 +1,21 @@
+\begin{tabular}{@{}llcrr@{}}
+\toprule
+Modelo & Amostragem & F1-macro $\pm$ s & Precisão A & Recall A \\
+\midrule
+Random Forest & Over 0,5 & 0,8636 $\pm$ 0,0051 & 71,80\% & 77,25\% \\
+RF com pesos & Sem & 0,8617 $\pm$ 0,0052 & 71,55\% & 76,77\% \\
+RN PyTorch CUDA & Sem & 0,8502 $\pm$ 0,0058 & 71,57\% & 72,14\% \\
+Random Forest & Sem & 0,8482 $\pm$ 0,0082 & 73,33\% & 69,64\% \\
+MLP profunda & Sem & 0,8454 $\pm$ 0,0039 & 71,71\% & 70,17\% \\
+SVM RBF CPU & Sem & 0,8399 $\pm$ 0,0054 & 72,67\% & 67,22\% \\
+SVM RBF CUDA & Sem & 0,8398 $\pm$ 0,0054 & 72,65\% & 67,22\% \\
+RN PyTorch CUDA & Over 0,5 & 0,8396 $\pm$ 0,0071 & 64,94\% & 76,00\% \\
+SVM RBF CPU & Over 0,5 & 0,8383 $\pm$ 0,0066 & 64,48\% & 76,05\% \\
+SVM RBF CUDA & Over 0,5 & 0,8383 $\pm$ 0,0066 & 64,48\% & 76,05\% \\
+MLP pequena & Over 0,5 & 0,8340 $\pm$ 0,0060 & 63,33\% & 75,78\% \\
+MLP pequena & Sem & 0,8337 $\pm$ 0,0064 & 72,28\% & 65,37\% \\
+MLP profunda & Over 0,5 & 0,8325 $\pm$ 0,0107 & 63,44\% & 74,95\% \\
+SVM linear CPU & Over 0,5 & 0,8080 $\pm$ 0,0047 & 56,86\% & 73,85\% \\
+SVM linear CPU & Sem & 0,7915 $\pm$ 0,0043 & 72,74\% & 51,72\% \\
+\bottomrule
+\end{tabular}

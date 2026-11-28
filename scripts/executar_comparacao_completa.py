@@ -39,7 +39,8 @@ print(json.dumps({'python':platform.python_version(),'versoes':r,
 
 
 def executar(dados, destino, saida, base):
-    raiz = Path(__file__).resolve().parent
+    utilitarios = Path(__file__).resolve().parent
+    raiz = utilitarios if (utilitarios/"comparacao_completa_modelos.py").is_file() else utilitarios.parent/"src"
     dados, destino, saida, base = [Path(p).resolve() for p in (dados, destino, saida, base)]
     base.mkdir(parents=True, exist_ok=True)
     ambiente = os.environ.copy()
@@ -158,11 +159,11 @@ def executar(dados, destino, saida, base):
     # Revalida dados/fontes e hashes dos arquivos numéricos antes de agregar caches.
     subprocess.run([*comando, "--acao", "preparar", "--dados", str(dados),
                     "--destino", str(destino)], check=True, env=ambiente)
-    subprocess.run([str(cpu), str(raiz/"verificar_comparacao_completa.py"),
+    subprocess.run([str(cpu), str(utilitarios/"verificar_comparacao_completa.py"),
                     "--dados", str(dados), "--destino", str(destino)], check=True, env=ambiente)
     subprocess.run([*comando, "--acao", "resumir", "--destino", str(destino),
                     "--saida", str(saida)], check=True, env=ambiente)
-    subprocess.run([str(cpu), str(raiz/"relatar_comparacao_completa.py"),
+    subprocess.run([str(cpu), str(utilitarios/"relatar_comparacao_completa.py"),
                     "--destino", str(destino), "--saida", str(saida)], check=True, env=ambiente)
     print("75/75 ajustes conferidos. Resultados agregados em", saida, flush=True)
 

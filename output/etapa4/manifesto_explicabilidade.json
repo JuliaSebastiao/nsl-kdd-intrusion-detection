@@ -1,7 +1,7 @@
 {
   "sha256_treino": "9713c75938ef1e9e513975f256d65a80c4b05df533d35336c67387020bf76b7f",
   "fontes_sha256": {
-    "etapa4_final.py": "6ffd070a0c99b663a50d25af8d0f7dd50fdc4e78c8dedf0f8e010d672c8008d9",
+    "etapa4_final.py": "de89444c08364bc35a6f02a7bc52fc3581ec45e67d0b1fe7694c1c21e421485f",
     "comparacao_completa_modelos.py": "4db53bf307468217e5f837e2e456aee05f42c03807a27c99431816b96e285f86",
     "dados_etapa2.py": "ae28aa81c8aa86d42f024691a7bf9c441433e6b5c58c2466efee85b8ae2fabaf",
     "preprocessamento_ordenado.py": "b0fad180f72f41cd1762c1a50d0cc1cc720580f17674358b2097ecafbe06ebaa",

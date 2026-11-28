@@ -11,13 +11,13 @@ import json
 from pathlib import Path
 
 
-RAIZ = Path(__file__).resolve().parent
+from scripts._projeto import RAIZ, fonte, notebook as localizar_notebook
 
 
 def montar_notebook_independente() -> dict:
     """Inclui as funções atuais e remove saídas, sem escrever arquivos."""
-    notebook = json.loads((RAIZ / "01_analise_exploratoria.ipynb").read_text(encoding="utf-8"))
-    modulo = (RAIZ / "preprocessamento.py").read_text(encoding="utf-8")
+    notebook = json.loads(localizar_notebook("01_analise_exploratoria.ipynb").read_text(encoding="utf-8"))
+    modulo = fonte("preprocessamento.py").read_text(encoding="utf-8")
     indices = [i for i, c in enumerate(notebook["cells"])
                if c["cell_type"] == "code" and "from preprocessamento import *" in "".join(c["source"])]
     if len(indices) != 1:
@@ -80,7 +80,7 @@ def preparar_entrega(destino: Path) -> Path:
     destino.mkdir(parents=True, exist_ok=True)
     target = destino / "01_analise_exploratoria_entrega.ipynb"
     target.write_text(json.dumps(notebook, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (destino / "requirements.txt").write_text((RAIZ / "requirements.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    (destino / "requirements.txt").write_text((RAIZ / "requirements/analise.txt").read_text(encoding="utf-8"), encoding="utf-8")
     (destino / "LEIA-ME.md").write_text(
         "# Entrega da Etapa 1\n\n"
         "O notebook inclui as funções de diagnóstico e dispensa `preprocessamento.py`. "
@@ -185,7 +185,7 @@ def main() -> None:
     parser.add_argument("--colab", action="store_true", help="Gera a versão para Executar tudo no Colab.")
     args = parser.parse_args()
     if args.colab:
-        target = preparar_colab((args.destino or RAIZ).resolve())
+        target = preparar_colab((args.destino or localizar_notebook("01_analise_exploratoria_colab.ipynb").parent).resolve())
     else:
         target = preparar_entrega((args.destino or RAIZ / "temp" / "entrega-etapa1").resolve())
     print(f"Cópia preparada, ainda sem executar: {target}")

@@ -111,7 +111,9 @@ def explicar(treino,destino,saida,repeticoes=3):
             p=PipelineOrdenado(CONFIG);a,ya=p.fit_resample(x.iloc[tr],y[tr]);estado=estado_transformador(p)
             b=p.transform(x.iloc[va]);modelo=RandomForestClassifier(**PARAMETROS).fit(a,ya)
             pred=modelo.predict(b);base=float(f1_score(y[va],pred,average='macro'))
-            referencia=Path(__file__).resolve().parent/'output/comparacao_completa/resultados_por_divisao.csv'
+            raiz=Path(__file__).resolve().parent
+            if raiz.name=='src':raiz=raiz.parent
+            referencia=raiz/'output/comparacao_completa/resultados_por_divisao.csv'
             if referencia.exists():
                 tabela=pd.read_csv(referencia)
                 esperado=float(tabela[(tabela.modelo=='rf')&(tabela.preparo=='over')&(tabela.fold==fold)].iloc[0].f1_macro)

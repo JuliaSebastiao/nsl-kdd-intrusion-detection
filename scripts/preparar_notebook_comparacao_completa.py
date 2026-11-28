@@ -3,7 +3,7 @@ import ast
 import json
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent
+from scripts._projeto import RAIZ, fonte as localizar_fonte, notebook as localizar_notebook, REQUISITOS_CPU
 FONTES = ("comparacao_completa_modelos.py", "svm_cuda_comparacao_completa.py",
           "rede_profunda_comparacao.py", "recursos_comparacao_gpu.py", "dados_etapa2.py",
           "preprocessamento_ordenado.py", "comparar_preprocessamento_ordenado.py",
@@ -82,7 +82,7 @@ AMBIENTE=os.environ.copy()
 AMBIENTE.update(OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1",PYTHONIOENCODING="utf-8")
 ''')
     for nome in FONTES:
-        original = (RAIZ/nome).read_bytes()
+        original = localizar_fonte(nome).read_bytes()
         fonte = original.decode("utf-8").replace("\r\n", "\n")
         if "'''" in fonte:
             raise ValueError("Delimitador inesperado: "+nome)
@@ -151,7 +151,7 @@ for nome in ("resultados_por_divisao.csv","paridade_svm_cpu_cuda.csv","auditoria
 ''')
     nb = dict(cells=celulas, metadata=dict(kernelspec=dict(display_name="Python 3", language="python", name="python3"),
                                          language_info=dict(name="python",version="3.12.14")), nbformat=4, nbformat_minor=5)
-    destino = RAIZ/"03_comparacao_completa_ordem_professora_colab.ipynb"
+    destino = localizar_notebook('03_comparacao_completa_ordem_professora_colab.ipynb')
     destino.write_text(json.dumps(nb, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
     print(destino)
     return destino

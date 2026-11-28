@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nsl-kdd-intrusion-detection"
+version = "0.1.0"
+description = "Pré-processamento e comparação de classificadores de intrusão em redes"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = [
+    "preprocessamento", "dados_etapa2", "tecnicas_etapa2", "preprocessamento_ordenado",
+    "stage3_evaluation", "stage3_comparison", "comparar_preprocessamento_ordenado",
+    "comparacao_completa_modelos", "diagnostico_divisoes_silhueta", "recursos_comparacao_gpu",
+    "rede_profunda_comparacao", "svm_cuda_comparacao_completa", "etapa4_final",
+]

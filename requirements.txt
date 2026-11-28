@@ -1,5 +1,4 @@
-# Versão usada para verificar esta etapa de diagnóstico e limpeza.
-pandas==3.0.1
-numpy==2.4.2
-matplotlib==3.10.8
+# Ambiente de trabalho do projeto completo (Python 3.12).
+-r requirements/reproducao.txt
 seaborn==0.13.2
+-e .

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 
-RAIZ = Path(__file__).resolve().parent
+from scripts._projeto import RAIZ, fonte as localizar_fonte, notebook as localizar_notebook, REQUISITOS_CPU
 NOTEBOOKS = (
     "02_preprocessamento_colab.ipynb",
     "03_random_forest_colab.ipynb",
@@ -39,7 +39,7 @@ def sincronizar(nome: str, *, check: bool = False) -> bool:
         raise ValueError(f"Notebook não previsto: {nome}")
     if nome == "03_comparacao_modelos_colab.ipynb":
         return sincronizar_comparacao(check=check)
-    caminho = RAIZ / nome
+    caminho = localizar_notebook(nome)
     original = caminho.read_text(encoding="utf-8")
     notebook = json.loads(original)
     fontes = {
@@ -55,7 +55,7 @@ def sincronizar(nome: str, *, check: bool = False) -> bool:
         cabecalho = f'%%writefile "{variavel}"\n'
         if not atual.startswith(cabecalho):
             raise ValueError(f"Cabeçalho inesperado em {nome}:{identificador}")
-        fonte = (RAIZ / arquivo).read_text(encoding="utf-8").rstrip() + "\n"
+        fonte = localizar_fonte(arquivo).read_text(encoding="utf-8").rstrip() + "\n"
         if nome.startswith("02_") and identificador == "definicoes-tecnicas":
             # A rotina de comparação da Etapa 2 é específica desse notebook.
             # Preservá-la depois do bloco compartilhado evita mudar resultados.
@@ -169,7 +169,7 @@ SAIDA = DESTINO / "resumo"
 AMBIENTE = os.environ.copy()
 AMBIENTE.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
 ''')
-    pins = (RAIZ / "requirements-stage3-cpu.txt").read_text(encoding="utf-8")
+    pins = REQUISITOS_CPU.read_text(encoding="utf-8")
     pins = [s.strip() for s in pins.splitlines() if s.strip() and not s.startswith("#")]
     pins += ["matplotlib==3.10.8"]
     adicionar("code", "dependencias", f'''
@@ -208,9 +208,9 @@ o CSV original nunca é alterado.
 """)
     for nome in ("dados_etapa2.py", "tecnicas_etapa2.py", "stage3_evaluation.py", "stage3_comparison.py"):
         # Preserva bytes e hash, inclusive finais de linha, entre Windows e Colab.
-        fonte = (RAIZ / nome).read_bytes()
+        codigo_fonte = localizar_fonte(nome).read_bytes()
         adicionar("code", "fonte-" + nome.replace(".py", "").replace("_", "-"),
-                  f"(CODIGO / {nome!r}).write_bytes({fonte!r})")
+                  f"(CODIGO / {nome!r}).write_bytes({codigo_fonte!r})")
         celulas[-1]["metadata"] = {"jupyter": {"source_hidden": True}}
     adicionar("code", "leitura-base", '''
 candidatos = [Path(os.environ["NSLKDD_TREINO"])] if "NSLKDD_TREINO" in os.environ else [Path("data/raw/treino.csv"), Path("treino.csv")]
@@ -300,7 +300,7 @@ revisão e interpretação acadêmica do trabalho.
     notebook = {"cells": celulas, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                                 "language_info": {"name": "python", "version": "3.12"}},
                 "nbformat": 4, "nbformat_minor": 5}
-    caminho = RAIZ / "03_comparacao_modelos_colab.ipynb"
+    caminho = localizar_notebook("03_comparacao_modelos_colab.ipynb")
     novo = json.dumps(notebook, ensure_ascii=False, indent=2) + "\n"
     igual = caminho.exists() and comparacoes_equivalentes(caminho.read_text(encoding="utf-8"), novo)
     if not check and not igual:
