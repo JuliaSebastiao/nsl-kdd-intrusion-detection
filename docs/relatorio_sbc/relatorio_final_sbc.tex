@@ -1,0 +1,217 @@
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\brokenpenalty=10000
+\hypersetup{pdftitle={Detecção de intrusão em redes: pré-processamento e comparação de classificadores},
+pdfauthor={Davi Lucas Dias Morais; Gabriel Marques Fantini; Julia Nathalia Sebastião Pinto; Thiago Tavares Willcox Noronha; Túlio Geraldo da Costa Silva}}
+
+\title{Detecção de intrusão em redes:\\pré-processamento e comparação de classificadores}
+\author{Davi Lucas Dias Morais\inst{1}, Gabriel Marques Fantini\inst{1},\\
+Julia Nathalia Sebastião Pinto\inst{1}, Thiago Tavares Willcox Noronha\inst{1},\\
+Túlio Geraldo da Costa Silva\inst{1}}
+\address{Ciência da Computação\\
+Pontifícia Universidade Católica de Minas Gerais (PUC Minas)\\
+Belo Horizonte -- MG -- Brasil}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare preprocessing strategies and three classifier families on the official
+intrusion-detection dataset. Grouped five-fold validation covers 58,468 deduplicated
+records. Among 75 fits, Random Forest with random oversampling achieves a mean
+macro-F1 of 0.8636 $\pm$ 0.0051. The selected pipeline generates 24,333 test
+predictions. Feature importance is assessed using impurity reduction and
+permutation on validation data. Official test scores remain unavailable.
+\end{abstract}
+
+\begin{resumo}
+Comparamos técnicas de pré-processamento e três famílias de classificadores na
+base oficial de detecção de intrusão. A validação cruzada por grupos avalia 58.468
+registros deduplicados. Entre 75 ajustes, a Random Forest com sobreamostragem
+obtém F1-macro médio de 0,8636 $\pm$ 0,0051. O pipeline escolhido gera 24.333
+previsões de teste. A explicabilidade utiliza redução de impureza e permutação
+na validação. O desempenho no teste oficial depende do gabarito da professora.
+\end{resumo}
+
+\section{Introdução e protocolo de avaliação}
+O trabalho compara escolhas de preparação e classificação em detecção de
+intrusão, usando F1-macro para evitar que a acurácia oculte o desbalanceamento
+\cite{enunciado}. O treino oficial tem 69.833 registros: 65.754 normais e 4.079
+anomalias. O teste tem 24.333 IDs, sem rótulos. Preservamos essa divisão oficial;
+a validação ocorre exclusivamente dentro do treino.
+
+Após limpeza por regras fixas e deduplicação das entradas corrigidas mais classe,
+restam 58.468 registros: 54.949 normais e 3.519 anomalias. Rótulos conflitantes
+são preservados. Aplicamos \textit{StratifiedGroupKFold}, cinco folds, embaralhamento
+e semente 42. Entradas iguais permanecem no mesmo grupo e não cruzam treino e
+validação. Cada registro recebe uma previsão de validação por configuração.
+
+A avaliação é exploratória, pois o treino já foi consultado no desenvolvimento.
+Os hiperparâmetros desta rodada foram fixados antes da execução. As médias
+orientam a escolha; desvios entre folds não demonstram superioridade estatística.
+As métricas históricas com 69.833 registros pertencem a outro protocolo.
+
+\section{Pré-processamento e escolhas metodológicas}
+Seguimos a ordem estudada em aula: outliers, imputação, discretização, codificação,
+normalização, redução de atributos, seleção de instâncias e balanceamento
+\cite{material}. Cada etapa aprende apenas no treino. A validação e o teste recebem
+as mesmas transformações, em ordem, sem reajustar parâmetros, remover extremos,
+selecionar instâncias ou balancear.
+
+A versão C preserva 40 atributos. Excluímos a constante \nolinkurl{num_outbound_cmds},
+cinco derivados redundantes e três sinais de origem não confirmada:
+\nolinkurl{score_ids_legado}, \nolinkurl{tipo_alerta_soc} e
+\nolinkurl{tempo_resposta_analista_min}. A associação com a classe foi investigada,
+mas não prova vazamento; a exclusão desses sinais é conservadora. Corrigimos
+espaços e caixa nas categorias. Durações/bytes negativos e taxas fora do domínio
+viram ausências. Conflitos de classe não são eliminados.
+
+\begin{table}[htbp]
+\centering
+\caption{Alternativas de pré-processamento: médias nos cinco folds.}
+\label{tab:pre}
+\small
+\input{tabelas/preprocessamento.tex}
+\end{table}
+
+A Tabela~\ref{tab:pre} compara 19 alternativas na mesma população deduplicada.
+A referência usa mediana, categoria explícita de ausência, one-hot, Z-score e
+sobreamostragem aleatória com razão anomaly/normal de 0,5. A RF tem 100 árvores;
+a MLP tem 16 neurônios e 120 épocas. Cada linha altera um fator, exceto a
+configuração com as oito técnicas ativas. Discretização usa cinco intervalos;
+PCA/ANOVA, até 60 entradas; ENN, três vizinhos.
+
+Mantivemos extremos: IQR retirou 69,77\% das anomalias somadas nos treinos dos
+folds e piorou o F1. Z-score 3, discretização, PCA, ANOVA e ENN não superaram a
+referência. A sobreamostragem superou a subamostragem e a ausência de
+balanceamento para a RF. As técnicas sem ganho permanecem desativadas.
+
+A mediana oferece uma referência simples e robusta. No estudo histórico com
+árvore, KNN atingiu F1 de 0,8570, ante 0,8543 da mediana; esse ganho não se
+transfere automaticamente à RF. One-hot evita impor ordem às 67 categorias de
+\texttt{service} identificadas no diagnóstico; categorias novas mantêm o esquema
+das colunas. Z-score foi mantido como referência comum, com benefício nas redes;
+as escalas da RF ficaram praticamente empatadas.
+
+\section{Comparação dos classificadores}
+Comparamos Random Forest, SVM e redes neurais: oito implementações/controles e
+15 configurações, totalizando 75 ajustes. Sete candidatas usam duas versões de
+amostragem; a RF ponderada é o controle adicional. Todos recebem exatamente as
+mesmas matrizes por fold e versão, conferidas por SHA256. A validação é idêntica
+nas duas amostragens. A Tabela~\ref{tab:modelos} apresenta todas as configurações.
+
+\begin{table}[htbp]
+\centering
+\caption{Todos os modelos na ordem da professora; A indica anomaly.}
+\label{tab:modelos}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tabelas/modelos.tex}
+\end{table}
+
+A RF usa Gini, \textit{sqrt}, folha mínima 2, profundidade livre e semente 42;
+o controle ponderado usa \textit{balanced\_subsample}. A SVM linear usa $C=0,1$,
+\textit{dual=False}, tolerância $10^{-4}$ e limite de 100.000 iterações. A SVM RBF
+usa $C=10$, tolerância $10^{-3}$ e \textit{max\_iter=-1}. CPU e CUDA recebem dados
+float64 e o mesmo gamma numérico calculado no treino.
+
+As MLPs têm camadas (16) e (64,32,16). A rede PyTorch usa (128,64,32,16),
+dropout de 0,15 após as três primeiras camadas e entropia cruzada binária.
+As redes usam ReLU, Adam, lotes de 512 e 120 épocas completas por ajuste, com
+retropropagação. A SVM CUDA executou diretamente cuML em Ubuntu WSL2 na RTX 2050,
+sem fallback CPU. Os dez ajustes tiveram sucesso do otimizador. CPU e CUDA
+diferiram em uma previsão ao todo; PyTorch também usou a GPU. Tempos são
+observacionais, com processos concorrentes e ajustes GPU serializados.
+
+A RF com sobreamostragem teve a maior média de F1, 0,8636, e foi escolhida pela
+equipe. Em relação à RF ponderada, detectou 17 anomalias a mais e gerou seis
+falsos alarmes a menos nesta rodada. A diferença média de F1 é pequena, 0,0019.
+A rede PyTorch teve seu melhor F1 sem sobreamostragem: balancear não foi
+automaticamente vantajoso para todos os modelos.
+
+\section{Métricas e explicabilidade da solução escolhida}
+Na validação, a RF escolhida obteve precisão média de anomaly de 71,80\%, recall
+de 77,25\% e F1 dessa classe de 0,7442. Acurácia e acurácia balanceada foram
+96,80\% e 87,66\%; ROC-AUC, average precision e MCC atingiram 0,8914, 0,6170 e
+0,7278. A matriz somada dos folds contém TN=53.881, FP=1.068, FN=801 e TP=2.718,
+com FPR de 1,94\% e FNR de 22,76\%. Médias por fold diferem de métricas
+calculadas da matriz somada. Os CSVs públicos incluem todas as métricas por
+classe e fold, especificidade e valor preditivo negativo.
+
+A importância por redução de impureza segue o notebook \nolinkurl{Random_Forest.ipynb}
+da disciplina. Como pode favorecer alta cardinalidade, acrescentamos permutação
+na validação \cite{permutacao}: 40 atributos, cinco folds e três repetições,
+totalizando 600 avaliações. As dummies de cada atributo são permutadas juntas.
+Cada RF é reajustada apenas no treino e reproduz o F1 de referência daquele fold.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.85\textwidth]{importancia_permutacao.png}
+\caption{Queda média de F1-macro por permutação nos folds de validação.}
+\label{fig:importancias}
+\end{figure}
+
+Os maiores efeitos médios ocorreram em \texttt{dst\_bytes}, \texttt{protocol\_type},
+\texttt{service} e \texttt{hot} (Figura~\ref{fig:importancias}). As importâncias
+descrevem a dependência do modelo; correlação pode diluir efeitos e não há
+interpretação causal. Os desvios são descritivos, pois folds e repetições são
+dependentes. Não usamos o teste oficial nem selecionamos novas colunas a partir
+dessas importâncias.
+
+\section{Treino final, reprodução e conclusão}
+O pipeline foi reajustado em todo o treino oficial após a mesma limpeza e
+deduplicação: 58.468 registros únicos. A sobreamostragem gerou 82.423 exemplos,
+54.949 normais e 27.474 anomalias, com 120 entradas após codificação. Os
+hiperparâmetros e o limiar não foram escolhidos pelo teste.
+
+No teste, ID foi excluído das entradas e preservado para a submissão. Aplicamos
+as regras fixas e somente \textit{transform} para imputação, codificação e escala,
+sem remover linhas, deduplicar ou balancear. O arquivo \texttt{submissao\_3.csv}
+tem 24.333 linhas, cabeçalho \texttt{id,class\_prevista}, sem IDs vazios, repetidos
+ou extras e na ordem original. Foram previstas 23.135 instâncias normais e
+1.198 anomalias. Essas contagens não medem desempenho: F1, precisão, recall e
+ranking do teste oficial dependem do gabarito da professora.
+
+O notebook final incorpora todas as funções. Por padrão mostra os agregados
+registrados dos concorrentes e reajusta a RF em CPU com os três arquivos
+oficiais. A opção \texttt{REFAZER\_COMPARACAO=True} exige GPU e refaz os 75 ajustes.
+Os 64 testes passaram. Na validação local, as 26 células executaram sem erros,
+as 14 fontes e cinco gráficos foram conferidos, e a RF reajustada reproduziu
+o CSV byte a byte. Upload e instalação em nova sessão do Colab não foram
+testados na nuvem.
+
+O repositório preserva códigos, notebooks, gráficos e agregados de todos os
+modelos e técnicas anteriores. Bases, modelos serializados, checkpoints e
+previsões por ID ficam fora do Git. A equipe deve enviar o CSV no Canvas.
+Os artefatos estão disponíveis no
+\href{https://github.com/JuliaSebastiao/nsl-kdd-intrusion-detection/blob/main/entrega/etapa3/03_comparacao_completa_ordem_professora_colab.ipynb}{notebook de comparação completa}
+e no \href{https://colab.research.google.com/github/JuliaSebastiao/nsl-kdd-intrusion-detection/blob/main/entrega/etapa4/04_entrega_final_colab.ipynb}{notebook final no Colab}.
+
+\noindent\textbf{Repositório do projeto:}\\
+{\small\url{https://github.com/JuliaSebastiao/nsl-kdd-intrusion-detection}}
+
+\noindent\textbf{Declaração de uso de IA.} Foram utilizados \textbf{Codex} e
+\textbf{Claude} como ferramentas de apoio ao desenvolvimento do trabalho.
+Elas foram utilizadas como auxílio na implementação, depuração, verificação
+de reprodução e redação. Esta declaração atende ao item 8 do enunciado.
+As escolhas metodológicas foram discutidas com a equipe; revisão e entrega
+são de responsabilidade dos autores.
+
+\begin{thebibliography}{99}
+\bibitem[Nobre 2026a]{enunciado} Nobre, C. N. (2026a).
+\textit{Trabalho em Competição: Detecção de Intrusão em Redes}.
+Enunciado e arquivos oficiais do Canvas. PUC Minas.
+\bibitem[Nobre 2026b]{material} Nobre, C. N. (2026b).
+\textit{Material da disciplina de Inteligência Artificial}.
+Partes 3 a 9 de pré-processamento; notebooks Random\_Forest, CrossValidationAD\_RF e RNA. PUC Minas.
+\bibitem[scikit-learn 2026]{permutacao} scikit-learn (2026).
+\textit{Permutation feature importance}. Documentação oficial.
+\href{https://scikit-learn.org/stable/modules/permutation_importance.html}{Disponível em scikit-learn.org}.
+Acesso em 28 nov. 2026.
+\end{thebibliography}
+\end{document}

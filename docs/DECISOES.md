@@ -80,13 +80,13 @@ As duas combinações abaixo usam a versão C, marcam os valores incompatíveis 
 
 A árvore com KNN, moda e códigos inteiros superou a referência em todas as quatro comparações e na divisão reservada. A mesma combinação teve F1-macro de 0,8116 na rede nas quatro divisões. O oversampling elevou o recall da rede em relação à configuração deduplicada sem balanceamento, mas a vantagem em F1-macro variou entre divisões. A escolha final deve ser reavaliada com os classificadores da Etapa 3. O teste oficial fica reservado para as previsões finais.
 
-O [notebook independente da Etapa 2](02_preprocessamento_colab.ipynb) reproduz as tabelas com o `treino.csv` oficial e grava os resultados por divisão durante a execução. Os resultados anteriores e o roteiro de comparação também estão em `temp/etapa2-comparacao/`, na cópia local. O ambiente utilizado tinha Python 3.12.14, pandas 3.0.1, NumPy 2.5.4, SciPy 1.18.1, scikit-learn 1.7.2 e imbalanced-learn 0.14.1.
+O [notebook independente da Etapa 2](../notebooks/etapa2/02_preprocessamento_colab.ipynb) reproduz as tabelas com o `treino.csv` oficial e grava os resultados por divisão durante a execução. Os resultados anteriores e o roteiro de comparação também estão em `temp/etapa2-comparacao/`, na cópia local. O ambiente utilizado tinha Python 3.12.14, pandas 3.0.1, NumPy 2.5.4, SciPy 1.18.1, scikit-learn 1.7.2 e imbalanced-learn 0.14.1.
 
 ## Etapa 3 — avaliação inicial da SVM
 
 A SVM é candidata a terceiro algoritmo porque o notebook de Bagging da disciplina usa `SVC` como classificador base. A comparação inicial de SVM linear e RBF mantém a mesma preparação em todas as opções. Usamos a versão C, deduplicação de mesmo rótulo no ajuste, mediana, categoria explícita de ausência, one-hot completo e Z-score numérico. Comparamos diferentes valores de C e o efeito de pesar as classes. A escolha da configuração usa F1-macro nas quatro primeiras divisões. A quinta fica separada dessa busca.
 
-O [notebook de SVM](03_svm_colab.ipynb) roda em CPU e permite executar duas divisões em paralelo com joblib. A alternativa com CUDA envolve um ambiente NVIDIA compatível e uma comparação à parte com cuML.
+O [notebook de SVM](../notebooks/etapa3/historico/03_svm_colab.ipynb) roda em CPU e permite executar duas divisões em paralelo com joblib. A alternativa com CUDA envolve um ambiente NVIDIA compatível e uma comparação à parte com cuML.
 
 Entre as sete opções, o RBF com C igual a 10, gamma definido pela escala e sem pesos de classe foi a melhor SVM pelo F1-macro. Obteve média de 0,8506 nas quatro divisões e 0,8659 na quinta. A melhor linear, com C igual a 0,1, obteve 0,8013 e 0,8168. Aplicar pesos ao RBF com C igual a 10 elevou o recall médio de `anomaly` de 68,23% para 78,10%, mas reduziu o F1-macro médio para 0,8333.
 
@@ -94,11 +94,11 @@ O ajuste mediano por divisão foi de 41,9 segundos no RBF escolhido e 3,7 segund
 
 Na avaliação pós-treino da SVM RBF, a quinta divisão tinha 13.883 registros, dos quais 788 eram anomalias. Das 788 anomalias, 570 foram detectadas e 218 passaram como normais. Entre os 13.095 registros normais, 169 foram classificados como anomalias. O recall de `anomaly` foi 72,34% e a precisão, 77,13%. O notebook da SVM apresenta a matriz e as métricas por classe. Essa é uma avaliação interna com rótulos conhecidos. As métricas do teste oficial dependem do gabarito da professora.
 
-O [experimento CPU/CUDA](03_svm_cuda_colab.ipynb) mantém o RBF com C igual a 10 e compara duas tolerâncias sem teto explícito de iterações. Na primeira divisão em CPU, a tolerância de 0,001 convergiu em 54.833 iterações e a de 0,0001 em 138.130. As 13.947 previsões foram idênticas, com F1-macro de 0,8465 nas duas execuções. Mantemos 0,001 como referência. A comparação em CUDA está preparada para Colab com GPU. Os tempos e resultados do cuML ainda precisam ser medidos em uma sessão compatível.
+O [experimento CPU/CUDA](../notebooks/etapa3/historico/03_svm_cuda_colab.ipynb) mantém o RBF com C igual a 10 e compara duas tolerâncias sem teto explícito de iterações. Na primeira divisão em CPU, a tolerância de 0,001 convergiu em 54.833 iterações e a de 0,0001 em 138.130. As 13.947 previsões foram idênticas, com F1-macro de 0,8465 nas duas execuções. Mantemos 0,001 como referência. A comparação em CUDA está preparada para Colab com GPU. Os tempos e resultados do cuML ainda precisam ser medidos em uma sessão compatível.
 
 ## Etapa 3 — comparação com Random Forest
 
-A comparação planejada reúne quatro configurações de três famílias de classificadores. As configurações são SVM RBF, Random Forest, uma rede neural pequena e uma rede neural mais profunda. A árvore individual serviu como referência na Etapa 2. Para medir a diferença entre algoritmos, o [experimento do Random Forest](03_random_forest_colab.ipynb) usa a mesma versão C e a mesma preparação da SVM. O modelo segue o índice de Gini e a semente do exemplo da disciplina. Comparamos profundidade 12 e profundidade livre, ambas com e sem ponderação de classes, em florestas de 100 árvores.
+A comparação planejada reúne quatro configurações de três famílias de classificadores. As configurações são SVM RBF, Random Forest, uma rede neural pequena e uma rede neural mais profunda. A árvore individual serviu como referência na Etapa 2. Para medir a diferença entre algoritmos, o [experimento do Random Forest](../notebooks/etapa3/historico/03_random_forest_colab.ipynb) usa a mesma versão C e a mesma preparação da SVM. O modelo segue o índice de Gini e a semente do exemplo da disciplina. Comparamos profundidade 12 e profundidade livre, ambas com e sem ponderação de classes, em florestas de 100 árvores.
 
 O Random Forest com profundidade livre e ponderação por amostra de cada árvore obteve o maior F1-macro médio, 0,8744, nas quatro divisões de comparação. A mesma configuração sem ponderação obteve 0,8596. A floresta selecionada alcançou F1-macro de 0,8818 na quinta divisão, recall de 80,20% e precisão de 75,42% em `anomaly`. Detectou 632 das 788 anomalias, com 206 falsos alarmes. Na mesma divisão, a SVM detectou 570 anomalias, com 169 falsos alarmes.
 
@@ -117,7 +117,7 @@ A rede pequena teve F1-macro maior em três das quatro rodadas e na quinta divis
 
 ## Etapa 3 — redes neurais com 120 épocas fixas
 
-O [notebook atualizado](03_redes_neurais_colab.ipynb) treina as duas redes por 120 épocas completas em cada uma das cinco divisões, sem parada antecipada. Usamos as mesmas arquiteturas, os mesmos dados de ajuste e a mesma preparação da comparação inicial. Em cada lote, a retropropagação calcula os gradientes da perda e o Adam atualiza os pesos. A avaliação de F1-macro ocorre depois da última época.
+O [notebook atualizado](../notebooks/etapa3/historico/03_redes_neurais_colab.ipynb) treina as duas redes por 120 épocas completas em cada uma das cinco divisões, sem parada antecipada. Usamos as mesmas arquiteturas, os mesmos dados de ajuste e a mesma preparação da comparação inicial. Em cada lote, a retropropagação calcula os gradientes da perda e o Adam atualiza os pesos. A avaliação de F1-macro ocorre depois da última época.
 
 | Rede | F1-macro médio anterior | F1-macro médio com 120 épocas | F1-macro anterior na quinta divisão | F1-macro com 120 épocas na quinta divisão | Recall de anomaly com 120 épocas na quinta |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -128,7 +128,7 @@ A rede profunda ganhou 0,0021 na média das quatro rodadas, enquanto a rede pequ
 
 ## Etapa 3 — rede mais profunda com PyTorch
 
-O [notebook de deep learning](03_deep_learning_colab.ipynb) avalia uma candidata com quatro camadas ocultas de 128, 64, 32 e 16 neurônios. Usamos ReLU, dropout de 15% após as três primeiras camadas, entropia cruzada binária e Adam. A chamada `perda.backward()` calcula os gradientes e `adam.step()` atualiza os parâmetros. Mantivemos o pré-processamento das MLPs, o oversampling, as divisões e 120 épocas por ajuste. O notebook RNA da disciplina e os slides de retropropagação serviram de referência. A comparação mede configurações completas, pois a arquitetura, a regularização e a implementação variam.
+O [notebook de deep learning](../notebooks/etapa3/historico/03_deep_learning_colab.ipynb) avalia uma candidata com quatro camadas ocultas de 128, 64, 32 e 16 neurônios. Usamos ReLU, dropout de 15% após as três primeiras camadas, entropia cruzada binária e Adam. A chamada `perda.backward()` calcula os gradientes e `adam.step()` atualiza os parâmetros. Mantivemos o pré-processamento das MLPs, o oversampling, as divisões e 120 épocas por ajuste. O notebook RNA da disciplina e os slides de retropropagação serviram de referência. A comparação mede configurações completas, pois a arquitetura, a regularização e a implementação variam.
 
 | Rede com 120 épocas | F1-macro médio nas quatro divisões | F1-macro na quinta | Recall de anomaly na quinta | Precisão de anomaly na quinta |
 | --- | ---: | ---: | ---: | ---: |
@@ -158,7 +158,7 @@ Mantivemos o controle histórico com as 69.833 linhas e deduplicação apenas no
 
 O plano tem 105 ajustes: duas referências históricas e 19 candidatas no protocolo do slide, sempre em cinco folds por grupos. Não há nova busca de hiperparâmetros: a RF mantém 100 árvores e a MLP pequena mantém 16 neurônios e 120 épocas com retropropagação e Adam. Além das alterações de um fator por vez, a candidata `rf_todas_etapas` ativa as oito técnicas em sequência para avaliar o efeito conjunto. CNN e outros detectores multivariados não fazem parte deste plano; a técnica de seleção de instâncias avaliada é ENN.
 
-O controle reproduziu a média histórica da RF com sobreamostragem, 0,878817, com diferença numérica inferior a 1e-12. Os resultados completos, contagens de anomalias retiradas e limitações do novo estudo ficam em [diagnóstico](output/preprocessamento_ordenado/diagnostico.md). Os experimentos anteriores e seus arquivos permanecem preservados. A escolha do pipeline final depende da discussão desses resultados; o teste oficial sem rótulos não participa do estudo.
+O controle reproduziu a média histórica da RF com sobreamostragem, 0,878817, com diferença numérica inferior a 1e-12. Os resultados completos, contagens de anomalias retiradas e limitações do novo estudo ficam em [diagnóstico](../output/preprocessamento_ordenado/diagnostico.md). Os experimentos anteriores e seus arquivos permanecem preservados. A escolha do pipeline final depende da discussão desses resultados; o teste oficial sem rótulos não participa do estudo.
 
 ### Resultado dos 105 ajustes
 
@@ -178,7 +178,7 @@ A equipe propôs investigar a qualidade das divisões com a silhueta, esclarecen
 
 Fizemos um diagnóstico apenas nas cinco divisões internas do treino oficial, com a população deduplicada de 58.468 linhas. Em cada fold, as transformações e PCA/ANOVA são ajustados somente no treino, sem balanceamento. Foram amostrados 500 pontos de cada origem, preservando aproximadamente as proporções de classes, com três sementes e 20 embaralhamentos dos rótulos de origem como referência descritiva. Não houve novo treino de classificadores ou alteração dos splits.
 
-As silhuetas médias por origem foram -0,000111 na referência, -0,000112 com PCA e -0,000363 com ANOVA. São próximas de zero nesta distância e amostragem; não demonstram uma separação forte e não comprovam equivalência das distribuições ou ausência de vazamento. O PCA praticamente preservou a silhueta, enquanto o F1 anterior da RF caiu de 0,863593 para 0,842978. Portanto, essa silhueta não substitui o F1 de validação para selecionar atributos. Os resultados completos estão no [diagnóstico](output/diagnostico_divisoes/diagnostico.md).
+As silhuetas médias por origem foram -0,000111 na referência, -0,000112 com PCA e -0,000363 com ANOVA. São próximas de zero nesta distância e amostragem; não demonstram uma separação forte e não comprovam equivalência das distribuições ou ausência de vazamento. O PCA praticamente preservou a silhueta, enquanto o F1 anterior da RF caiu de 0,863593 para 0,842978. Portanto, essa silhueta não substitui o F1 de validação para selecionar atributos. Os resultados completos estão no [diagnóstico](../output/diagnostico_divisoes/diagnostico.md).
 
 Após discutir o significado da métrica, a equipe decidiu manter o protocolo de divisão por grupos e a avaliação de atributos pelo F1-macro de validação. A silhueta por origem permanece como diagnóstico complementar, sem orientar novas divisões, seleção de atributos ou adaptação ao teste oficial. Essa decisão diz respeito ao uso da silhueta; a escolha final entre sobreamostragem e pesos de classe permanece em discussão para a Etapa 4.
 
@@ -209,9 +209,9 @@ A RF com oversampling reproduziu exatamente a referência anterior do protocolo 
 
 A sobreamostragem tem efeito específico por algoritmo: na rede PyTorch aumentou o recall médio de anomalias de 72,14% para 76,00%, mas reduziu a precisão de 71,57% para 64,94% e o F1-macro de 0,850215 para 0,839626. Na SVM RBF, o melhor F1 médio sem amostragem tem recall de 67,22%; com oversampling, o recall sobe para 76,05%, enquanto a precisão cai para 64,48%. Portanto, a técnica não foi adotada automaticamente para todas as arquiteturas.
 
-Os [resultados completos](output/comparacao_completa/diagnostico.md) incluem todas as 15 configurações, métricas por fold e por classe, matrizes de confusão, FPR/FNR, ROC-AUC, average precision, MCC e acurácia balanceada. Tempos são observacionais, pois houve processos concorrentes; ajustes GPU foram serializados por lock. Não apresentamos esses tempos como benchmark isolado de velocidade. Os solvers convergiram nos critérios registrados, a SVM linear ficou abaixo do limite e todas as redes concluíram as épocas.
+Os [resultados completos](../output/comparacao_completa/diagnostico.md) incluem todas as 15 configurações, métricas por fold e por classe, matrizes de confusão, FPR/FNR, ROC-AUC, average precision, MCC e acurácia balanceada. Tempos são observacionais, pois houve processos concorrentes; ajustes GPU foram serializados por lock. Não apresentamos esses tempos como benchmark isolado de velocidade. Os solvers convergiram nos critérios registrados, a SVM linear ficou abaixo do limite e todas as redes concluíram as épocas.
 
-Uma auditoria independente reconstruiu as divisões a partir do CSV oficial, verificou grupos sem cruzamento, cobertura dos 58.468 registros uma vez por configuração, hashes dos arquivos, parâmetros dos 75 ajustes, igualdade da validação nas duas amostragens e F1 recalculado diretamente de TP/TN/FP/FN. O [registro de verificação](output/comparacao_completa/verificacao_execucao.json) preserva a síntese. A suíte completa passou em **60 testes**. Nenhum treino final em toda a base, arquivo de submissão ou escolha definitiva de modelo foi feito nesta reavaliação; essas decisões continuam no fechamento da Etapa 4.
+Uma auditoria independente reconstruiu as divisões a partir do CSV oficial, verificou grupos sem cruzamento, cobertura dos 58.468 registros uma vez por configuração, hashes dos arquivos, parâmetros dos 75 ajustes, igualdade da validação nas duas amostragens e F1 recalculado diretamente de TP/TN/FP/FN. O [registro de verificação](../output/comparacao_completa/verificacao_execucao.json) preserva a síntese. A suíte completa passou em **60 testes**. Nenhum treino final em toda a base, arquivo de submissão ou escolha definitiva de modelo foi feito nesta reavaliação; essas decisões continuam no fechamento da Etapa 4.
 
 ## Configuração final aprovada e preservação dos concorrentes, 28/11/2026
 
@@ -228,3 +228,17 @@ A explicabilidade segue a importância por impureza do material `Random_Forest.i
 O notebook final contém o código de todos os modelos e identifica os resultados comparativos registrados. Por padrão executa a explicabilidade e o treino final em CPU; a opção `REFAZER_COMPARACAO=True` refaz os 75 ajustes e exige GPU. A validação local executou 26 células, conferiu as 14 fontes incorporadas e cinco gráficos, reajustou a RF e gerou o mesmo CSV **byte a byte**. SHA256: `24637127356309b0d20856848efb4428181d7cc11fdf06791f35aeff805af1da`. Os 64 testes passaram. O upload/instalação em uma sessão nova do Colab não foi testado na nuvem.
 
 O relatório final tem cinco páginas e mantém a declaração de ferramenta/finalidade exigida no item 8 do enunciado. A autorização de integração dessa branch à main foi dada anteriormente; a entrega final preserva o histórico e todos os modelos. Nenhum envio no Canvas foi realizado automaticamente.
+
+## Organização do repositório e revisão da declaração, 28/11/2026
+
+A equipe solicitou separar os arquivos por responsabilidade e apresentar o projeto completo no README. Os módulos de análise, preparação, modelos e experimentos foram movidos para `src/`; geradores, orquestração e auditoria ficam em `scripts/`. Os notebooks estão separados por etapa, com os estudos anteriores em `notebooks/etapa3/historico/`. Decisões, guias e fontes do artigo ficam em `docs/`; resultados agregados permanecem em `output/` e cópias executadas em `entrega/`.
+
+Os nomes dos módulos científicos foram preservados. Os nove arquivos que identificam os 75 ajustes da comparação mantêm seus bytes e hashes; os checkpoints anteriores continuaram válidos. No módulo final, ajustamos a localização da tabela de referência para a nova pasta. A explicabilidade foi refeita nos cinco folds, e o treino final voltou a gerar exatamente a mesma submissão, com SHA256 `24637127356309b0d20856848efb4428181d7cc11fdf06791f35aeff805af1da`.
+
+O README passou a apresentar objetivo, etapas, estrutura, dados, execução e resultados do projeto. O guia detalhado, o mapa dos módulos e o catálogo dos notebooks complementam essa orientação. A instalação editável foi validada; os 64 testes passaram. Os notebooks de análise exploratória, comparação completa e solução final foram executados a partir da organização nova; a validação está em `output/etapa4/verificacao_organizacao.json`.
+
+A declaração do artigo agora cita Codex e Claude conjuntamente como ferramentas de apoio à implementação, depuração, verificação de reprodução e redação, conforme a redação solicitada pela equipe. O texto principal do artigo fica em `docs/relatorio_sbc/relatorio_final_sbc.tex`; as tabelas são geradas dos CSVs públicos. A prévia SBC e a reorganização permanecem locais para revisão antes do commit e da publicação.
+
+## Aprovação e publicação da organização e do artigo SBC, 28/11/2026
+
+A equipe aprovou o relatório com o endereço completo e clicável do GitHub e a declaração conjunta de Codex e Claude. Também autorizou o commit e o push da reorganização na main. A versão SBC aprovada passa a ser `output/pdf/relatorio_final.pdf`; o PDF e a fonte Markdown anteriores do ReportLab foram preservados nas pastas de histórico. O gerador SBC atualiza o arquivo aprovado, e os geradores antigos escrevem no histórico.

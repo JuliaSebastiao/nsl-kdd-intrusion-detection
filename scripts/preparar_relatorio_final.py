@@ -14,7 +14,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Image
 
-ROOT=Path(__file__).resolve().parent
+from scripts._projeto import RAIZ as ROOT
 REPO='https://github.com/JuliaSebastiao/nsl-kdd-intrusion-detection'
 NOMES={'rf':'Random Forest','rf_pesos':'RF com pesos','pytorch_cuda':'RN PyTorch CUDA',
        'mlp_profunda':'MLP profunda','mlp_pequena':'MLP pequena','svm_rbf_cpu':'SVM RBF CPU',
@@ -180,9 +180,9 @@ def gerar():
       'As bases, modelos serializados, checkpoints e previsões por ID ficam fora do Git. '
       'A auditoria dos 75 ajustes verificou hashes, grupos, cobertura, épocas e F1 recalculado das matrizes. '
       'A submissão é validada por cabeçalho, IDs, ordem, ausência de vazios e classes permitidas.',small)
-    p(link('GitHub do projeto',REPO)+'<br/>'+link('Notebook final no GitHub',REPO+'/blob/main/04_entrega_final_colab.ipynb')+
-      '<br/>'+link('Abrir a entrega final no Colab','https://colab.research.google.com/github/JuliaSebastiao/nsl-kdd-intrusion-detection/blob/main/04_entrega_final_colab.ipynb')+
-      '<br/>'+link('Comparação completa dos modelos',REPO+'/blob/main/03_comparacao_completa_ordem_professora_colab.ipynb'),small)
+    p(link('GitHub do projeto',REPO)+'<br/>'+link('Notebook final no GitHub',REPO+'/blob/main/entrega/etapa4/04_entrega_final_colab.ipynb')+
+      '<br/>'+link('Abrir a entrega final no Colab','https://colab.research.google.com/github/JuliaSebastiao/nsl-kdd-intrusion-detection/blob/main/entrega/etapa4/04_entrega_final_colab.ipynb')+
+      '<br/>'+link('Comparação completa dos modelos',REPO+'/blob/main/entrega/etapa3/03_comparacao_completa_ordem_professora_colab.ipynb'),small)
     hashsub=mf['submissao']['sha256']
     p('<b>SHA256 de submissao_3.csv:</b><br/>'+hashsub[:32]+'<br/>'+hashsub[32:],small)
     h('Referências e declaração de apoio')
@@ -191,17 +191,17 @@ def gerar():
       '<i>Random_Forest.ipynb, CrossValidationAD_RF.ipynb</i> e <i>RNA.ipynb</i>. PUC Minas, 2026.<br/>'
       '[3] SCIKIT-LEARN. '+link('Permutation feature importance','https://scikit-learn.org/stable/modules/permutation_importance.html')+
       '. Documentação oficial, consultada em 28 nov. 2026.',small)
-    p('<b>Apoio de ferramenta.</b> Codex foi utilizado para apoio à implementação, depuração, verificação de reprodução '
-      'e redação. As escolhas metodológicas foram discutidas com a equipe. A revisão e a entrega são de responsabilidade '
+    p('<b>Declaração de uso de IA.</b> Foram utilizados Codex e Claude como ferramentas de apoio ao desenvolvimento do trabalho. '
+      'Elas foram utilizadas como auxílio na implementação, depuração, verificação de reprodução e redação. As escolhas metodológicas foram discutidas com a equipe. A revisão e a entrega são de responsabilidade '
       'dos autores, conforme a declaração exigida no item 8 do enunciado.',small)
-    out=ROOT/'output/pdf/relatorio_final.pdf';out.parent.mkdir(parents=True,exist_ok=True)
+    out=ROOT/'output/pdf/historico/relatorio_final_reportlab.pdf';out.parent.mkdir(parents=True,exist_ok=True)
     def rodape(canvas,doc):
         canvas.setFont('TimesDoc',9)
         canvas.drawCentredString(A4[0]/2,1.5*cm,f'Grupo 3 - Inteligência Artificial - PUC Minas | {doc.page}')
     doc=SimpleDocTemplate(str(out),pagesize=A4,leftMargin=3*cm,rightMargin=3*cm,topMargin=3.5*cm,bottomMargin=2.5*cm,
                           title='Detecção de Intrusão em Redes - Relatório Final - Grupo 3',author='Grupo 3 - PUC Minas')
     doc.build(story,onFirstPage=rodape,onLaterPages=rodape)
-    fonte=ROOT/'entrega/etapa4/relatorio_final.md';fonte.parent.mkdir(parents=True,exist_ok=True)
+    fonte=ROOT/'docs/historico/relatorio_final_reportlab.md';fonte.parent.mkdir(parents=True,exist_ok=True)
     fonte.write_text('\n\n'.join(texto)+'\n',encoding='utf-8')
     from pypdf import PdfReader
     reader=PdfReader(out)

@@ -13,7 +13,7 @@ from pandas.testing import assert_frame_equal
 from comparar_preprocessamento_ordenado import plano_experimentos, preparar_populacao, salvar_resumos
 from dados_etapa2 import escolher_linhas, preparar_base
 from preprocessamento_ordenado import ConfiguracaoOrdenada, ORDEM, PipelineOrdenado
-from preparar_notebooks_etapa3 import comparacoes_equivalentes
+from scripts.preparar_notebooks_etapa3 import comparacoes_equivalentes
 from stage3_evaluation import Configuracao, calcular_metricas
 from tecnicas_etapa2 import transformar
 from tests.test_stage3_evaluation import fixture

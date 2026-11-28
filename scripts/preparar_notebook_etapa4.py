@@ -2,11 +2,11 @@
 import base64,json
 from pathlib import Path
 
-RAIZ=Path(__file__).resolve().parent
+from scripts._projeto import RAIZ, fonte as localizar_fonte, notebook as localizar_notebook, REQUISITOS_CPU
 
 
 def gerar():
-    nb=json.loads((RAIZ/'03_comparacao_completa_ordem_professora_colab.ipynb').read_text(encoding='utf-8'))
+    nb=json.loads((localizar_notebook('03_comparacao_completa_ordem_professora_colab.ipynb')).read_text(encoding='utf-8'))
     def cell(tipo,id,source):
         c=dict(cell_type=tipo,id=id,metadata={},source=source.strip()+'\n')
         if tipo=='code':c.update(outputs=[],execution_count=None);compile(c['source'],id,'exec')
@@ -53,7 +53,7 @@ O teste oficial não tem gabarito; suas métricas e ranking dependem da professo
             c=cell('code','executar','if REFAZER_COMPARACAO:\n'+''.join('    '+l+'\n' for l in original.splitlines()))
         celulas.append(c)
     for nome in ('etapa4_final.py','relatar_etapa4.py'):
-        original=(RAIZ/nome).read_bytes();fonte=original.decode('utf-8').replace('\r\n','\n')
+        original=localizar_fonte(nome).read_bytes();fonte=original.decode('utf-8').replace('\r\n','\n')
         if "'''" in fonte:
             s='codigo = (\n'+''.join('    '+repr(l)+'\n' for l in fonte.splitlines(keepends=True))+')\n'
         else:
@@ -84,7 +84,7 @@ def obter(n):
 if sys.version_info[:3]!=(3,12,14) or any(obter(p.split('==')[0])!=p.split('==')[1] for p in PINS):
     import hashlib,io,platform,urllib.request,zipfile
     if platform.system()!='Linux' or platform.machine() not in ('x86_64','AMD64'):
-        raise RuntimeError('Use o Colab ou Python 3.12.14 com requirements-stage3-report.txt.')
+        raise RuntimeError('Use o Colab ou Python 3.12.14 com requirements/reproducao.txt.')
     UV=BASE/'uv';AMBIENTE.update(UV_CACHE_DIR=str(BASE/'uv-cache'),UV_PYTHON_INSTALL_DIR=str(BASE/'python'),UV_LINK_MODE='copy')
     if not UV.exists():
         with urllib.request.urlopen('https://pypi.org/pypi/uv/0.13.10/json') as r:info=json.load(r)
@@ -142,7 +142,7 @@ display(FileLink(str(ARQUIVO)))
     nb['cells']=celulas
     for c in celulas:
         if c['cell_type']=='code':compile(''.join(c['source']) if isinstance(c['source'],list) else c['source'],c['id'],'exec')
-    arquivo=RAIZ/'04_entrega_final_colab.ipynb'
+    arquivo=localizar_notebook('04_entrega_final_colab.ipynb')
     arquivo.write_text(json.dumps(nb,ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
     print(arquivo)
 

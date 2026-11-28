@@ -1,0 +1,25 @@
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Alteração da referência & F1-macro & Recall de anomaly \\
+\midrule
+RF: referência aprovada & 0,8636 & 77,25\% \\
+RF: Min-Max & 0,8636 & 77,25\% \\
+RF: sem escala & 0,8635 & 77,25\% \\
+RF: escala robusta & 0,8634 & 77,23\% \\
+RF: outliers Z-score 3 & 0,8632 & 77,23\% \\
+RF: códigos inteiros & 0,8631 & 77,06\% \\
+RF: ENN 3 & 0,8607 & 77,96\% \\
+RF: intervalos por quantis & 0,8585 & 76,54\% \\
+RF: intervalos uniformes & 0,8536 & 75,49\% \\
+RF: subamostragem 0,5 & 0,8510 & 77,91\% \\
+RF: sem balanceamento & 0,8482 & 69,64\% \\
+RF: PCA 60 & 0,8430 & 73,25\% \\
+RF: ANOVA 60 & 0,8388 & 73,19\% \\
+MLP: Z-score & 0,8340 & 75,78\% \\
+MLP: Min-Max & 0,8322 & 75,28\% \\
+RF: outliers IQR 1,5 & 0,8245 & 71,24\% \\
+RF: oito técnicas ativas & 0,8192 & 75,06\% \\
+MLP: escala robusta & 0,8072 & 72,79\% \\
+MLP: sem escala & 0,7356 & 71,26\% \\
+\bottomrule
+\end{tabular}

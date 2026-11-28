@@ -1,0 +1,27 @@
+{
+  "notebooks": [
+    {
+      "notebook": "notebooks/etapa1/01_analise_exploratoria.ipynb",
+      "celulas_codigo": 10,
+      "graficos": 9,
+      "sem_erros": true
+    },
+    {
+      "notebook": "notebooks/etapa3/03_comparacao_completa_ordem_professora_colab.ipynb",
+      "celulas_codigo": 18,
+      "graficos": 3,
+      "sem_erros": true
+    },
+    {
+      "notebook": "notebooks/etapa4/04_entrega_final_colab.ipynb",
+      "celulas_codigo": 26,
+      "graficos": 5,
+      "sem_erros": true
+    }
+  ],
+  "testes": 64,
+  "csv_identico_byte_a_byte": true,
+  "sha256_csv": "24637127356309b0d20856848efb4428181d7cc11fdf06791f35aeff805af1da",
+  "comparacao_75_ajustes": "checkpoints reais conferidos; sem novo treinamento dos concorrentes",
+  "treino_final_rf": "reexecutado na nova estrutura; explicabilidade refeita nos cinco folds"
+}

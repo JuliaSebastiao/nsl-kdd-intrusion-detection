@@ -1,28 +1,18 @@
-# Preservar os bytes dos PDFs, inclusive em checkouts no Windows.
+# Preservar os bytes dos artefatos e os hashes das fontes executadas.
 *.pdf binary
+*.py text eol=lf
 
-# Checkpoints conferem bytes de fontes. Fixar os finais de linha em novos clones.
-# As fontes históricas foram executadas com CRLF no Windows.
-*.py text eol=crlf
-# Estas fontes novas foram executadas com LF; preservar seus hashes originais.
-comparacao_completa_modelos.py text eol=lf
-comparar_preprocessamento_ordenado.py text eol=lf
-diagnostico_divisoes_silhueta.py text eol=lf
-etapa4_final.py text eol=lf
-executar_comparacao_completa.py text eol=lf
-preparar_notebook_comparacao_completa.py text eol=lf
-preparar_notebook_etapa4.py text eol=lf
-preparar_notebook_preprocessamento.py text eol=lf
-preparar_relatorio_final.py text eol=lf
-preprocessamento_ordenado.py text eol=lf
-recursos_comparacao_gpu.py text eol=lf
-rede_profunda_comparacao.py text eol=lf
-relatar_comparacao_completa.py text eol=lf
-relatar_etapa4.py text eol=lf
-relatar_preprocessamento_ordenado.py text eol=lf
-svm_cuda_comparacao_completa.py text eol=lf
-verificar_comparacao_completa.py text eol=lf
-tests/test_comparacao_completa.py text eol=lf
-tests/test_diagnostico_silhueta.py text eol=lf
-tests/test_etapa4_final.py text eol=lf
-tests/test_preprocessamento_ordenado.py text eol=lf
+# Preservar o template externo SBC, inclusive seus espaços originais.
+docs/relatorio_sbc/sbc-template.sty -whitespace
+
+# Fontes e testes históricos executados originalmente com CRLF.
+src/dados_etapa2.py text eol=crlf
+src/preprocessamento.py text eol=crlf
+src/stage3_comparison.py text eol=crlf
+src/stage3_evaluation.py text eol=crlf
+src/tecnicas_etapa2.py text eol=crlf
+scripts/preparar_entrega_etapa1.py text eol=crlf
+scripts/preparar_notebooks_etapa3.py text eol=crlf
+tests/test_preprocessamento.py text eol=crlf
+tests/test_stage3_comparison.py text eol=crlf
+tests/test_stage3_evaluation.py text eol=crlf
