@@ -6,18 +6,23 @@
 *.py text eol=crlf
 # Estas fontes novas foram executadas com LF; preservar seus hashes originais.
 comparacao_completa_modelos.py text eol=lf
+comparar_preprocessamento_ordenado.py text eol=lf
 diagnostico_divisoes_silhueta.py text eol=lf
 etapa4_final.py text eol=lf
 executar_comparacao_completa.py text eol=lf
 preparar_notebook_comparacao_completa.py text eol=lf
 preparar_notebook_etapa4.py text eol=lf
+preparar_notebook_preprocessamento.py text eol=lf
 preparar_relatorio_final.py text eol=lf
+preprocessamento_ordenado.py text eol=lf
 recursos_comparacao_gpu.py text eol=lf
 rede_profunda_comparacao.py text eol=lf
 relatar_comparacao_completa.py text eol=lf
 relatar_etapa4.py text eol=lf
+relatar_preprocessamento_ordenado.py text eol=lf
 svm_cuda_comparacao_completa.py text eol=lf
 verificar_comparacao_completa.py text eol=lf
 tests/test_comparacao_completa.py text eol=lf
 tests/test_diagnostico_silhueta.py text eol=lf
 tests/test_etapa4_final.py text eol=lf
+tests/test_preprocessamento_ordenado.py text eol=lf
