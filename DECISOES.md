@@ -147,3 +147,27 @@ A versão PyTorch ficou acima da profunda anterior nas quatro rodadas iniciais. 
 ## Critério de interpretação
 
 Valores negativos de duração/bytes e frações fora de [0, 1] são apresentados separadamente de limites indicativos dos contadores. Sem documentação que estabeleça um máximo obrigatório, exceder um limite de referência não comprova erro. O diagnóstico da Etapa 1 preserva a base original.
+
+## Estudo complementar — ordem das etapas, 26/11/2026
+
+A equipe solicitou comparar as etapas de pré-processamento na ordem do slide da professora, antes do classificador. Criamos um fluxo complementar com oito etapas explícitas e auditadas: outliers, imputação, discretização, codificação, normalização, redução de atributos, seleção de instâncias e balanceamento. O treinamento só ocorre após essa sequência. Imputadores, limites de outliers, intervalos, categorias, escalas e projeções são ajustados no treino de cada fold. Na validação são usados os mesmos parâmetros, sem remover linhas, selecionar instâncias ou balancear.
+
+Os parâmetros experimentais foram fixados antes da execução: Z-score com limiar 3, IQR com fator 1,5, discretização uniforme ou por quantis em cinco intervalos, ENN com três vizinhos na classe majoritária e PCA/ANOVA com até 60 atributos. As medidas investigadas para outliers e discretização são duração, bytes de origem/destino e as contagens `count`, `srv_count`, `dst_host_count` e `dst_host_srv_count`; não removemos extremos de flags binários ou taxas limitadas a [0, 1] por esses critérios. São escolhas de teste, ainda não decisões de adoção no pipeline final.
+
+Mantivemos o controle histórico com as 69.833 linhas e deduplicação apenas no treino de cada fold. O protocolo do slide deduplica entradas C já corrigidas mais a classe antes dos folds: restam 58.468 linhas, 54.949 normais e 3.519 anomalias. Grupos com rótulos opostos são preservados. As métricas das duas populações não são comparações pareadas; cada candidata é comparada com sua referência dentro do mesmo protocolo. A quinta divisão histórica continua sendo dado já consultado.
+
+O plano tem 105 ajustes: duas referências históricas e 19 candidatas no protocolo do slide, sempre em cinco folds por grupos. Não há nova busca de hiperparâmetros: a RF mantém 100 árvores e a MLP pequena mantém 16 neurônios e 120 épocas com retropropagação e Adam. Além das alterações de um fator por vez, a candidata `rf_todas_etapas` ativa as oito técnicas em sequência para avaliar o efeito conjunto. CNN e outros detectores multivariados não fazem parte deste plano; a técnica de seleção de instâncias avaliada é ENN.
+
+O controle reproduziu a média histórica da RF com sobreamostragem, 0,878817, com diferença numérica inferior a 1e-12. Os resultados completos, contagens de anomalias retiradas e limitações do novo estudo ficam em [diagnóstico](output/preprocessamento_ordenado/diagnostico.md). Os experimentos anteriores e seus arquivos permanecem preservados. A escolha do pipeline final depende da discussão desses resultados; o teste oficial sem rótulos não participa do estudo.
+
+### Resultado dos 105 ajustes
+
+Na população deduplicada antes dos folds, a RF de referência teve F1-macro médio de 0,863593. Z-score para outliers obteve 0,863163; IQR, 0,824471; PCA, 0,842978; ENN, 0,860703; e a candidata com todas as etapas, 0,819205. Nenhuma dessas adições superou a referência pela média de F1. Min-Max na RF ficou praticamente empatado, 0,863589; essa diferença não demonstra superioridade de uma escala.
+
+O IQR retirou 69,77% das anomalias somadas nos treinos dos folds e reduziu o recall médio de anomalias de 77,25% para 71,24%. As somas dos treinos se sobrepõem e não são contagens únicas da base. O filtro Z-score retirou 1,19% das anomalias dos treinos, com mudança pequena de F1. Esses resultados apoiam preservar os valores extremos na referência atual, sem confundir extremos estatísticos com erros de domínio.
+
+Na MLP de 120 épocas, Z-score obteve 0,833964, Min-Max 0,832218, escala robusta 0,807185 e ausência de escala 0,735592. A padronização permanece a referência para essa rede; a pequena diferença entre Z-score e Min-Max não prova superioridade estatística. A normalização tem efeito específico por algoritmo e não substitui a análise de outliers.
+
+A sequência das oito etapas e o isolamento da validação foram verificados em testes automatizados. Também corrigimos a verificação de sincronização do notebook anterior para aceitar somente diferenças CRLF/LF nos bytes das fontes incorporadas, sem alterar seu código, saídas ou a validação dos hashes de checkpoints. Mudanças de código e de caminho de destino continuam sendo rejeitadas.
+
+Validação concluída: os 49 testes da suíte passaram com uma thread numérica por processo. O novo notebook executou suas 12 células sem erros, reutilizando os 105 ajustes conferidos; as duas imagens incorporadas correspondem aos arquivos publicados e as fontes incorporadas preservam os bytes dos módulos locais. Os 20 ajustes de MLP registram 120 épocas completas. As médias, desvios e F1 foram conferidos novamente a partir das contagens das matrizes por fold.

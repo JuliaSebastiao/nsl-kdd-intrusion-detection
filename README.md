@@ -121,6 +121,31 @@ A comparação externa contribui para escolher o pipeline final; a pontuação d
 
 ## Entrega acadêmica da Etapa 3
 
+O estudo complementar da ordem do pré-processamento está descrito ao final deste documento.
+
 O arquivo para enviar à professora é [entrega/etapa3/03_comparacao_modelos_colab.ipynb](entrega/etapa3/03_comparacao_modelos_colab.ipynb). Ele contém o mesmo código do notebook fonte, a tabela comparativa e as saídas verificadas das cinco figuras. A pasta de entrega não contém o CSV oficial, documentos internos, logs nem materiais da Etapa 4. A identificação da equipe e a declaração do apoio de IA generativa estão no notebook.
 
 Para reproduzir no Google Colab, faça upload desse único arquivo, escolha **Ambiente de execução → Executar tudo** e selecione apenas o `treino.csv` oficial quando solicitado; nomes de download como `treino (1).csv` também são aceitos. O notebook incorpora os módulos do projeto e instala as versões necessárias em um diretório separado. A execução completa pode demorar e os checkpoints ficam na sessão, a menos que `NSLKDD_DESTINO` seja configurado para uma pasta persistente. A cópia de entrega foi executada em kernel local isolado fora da raiz do repositório, com o CSV oficial e um checkpoint compatível; não houve execução em uma sessão Colab remota.
+
+## Estudo complementar — ordem do pré-processamento da professora
+
+O [novo notebook](03_preprocessamento_ordenado_colab.ipynb) compara as etapas na ordem do slide: outliers, imputação, discretização, codificação, normalização, redução de atributos, seleção de instâncias e balanceamento, antes do classificador. Cada etapa registra sua posição, configuração e contagem de classes. `transform()` preserva as linhas da validação; somente o treino recebe remoção de outliers, ENN e balanceamento. As técnicas desativadas também aparecem na auditoria.
+
+A [cópia executada](entrega/etapa3/03_preprocessamento_ordenado_colab.ipynb) contém as duas tabelas, duas figuras e o diagnóstico. As 12 células de código foram executadas em kernel local com as dependências fixadas e os checkpoints verificados; o CSV oficial continua fora da entrega. A suíte completa de 49 testes e a verificação de sincronização dos notebooks passaram.
+
+São 105 ajustes com parâmetros fixados antes dos resultados: dois controles no protocolo histórico (69.833 linhas) e 19 candidatas no protocolo com deduplicação antes dos folds (58.468 linhas), cada uma em cinco divisões por grupos. As duas populações têm folds diferentes; as diferenças pareadas são calculadas somente entre candidatas da mesma população e família. Não se trata de uma nova avaliação independente ou de busca exaustiva de combinações.
+
+Os experimentos comparam ausência de remoção de outliers, Z-score e IQR; discretização uniforme e por quantis; one-hot e códigos inteiros; quatro escalas; PCA e filtro ANOVA; ENN; e duas técnicas de balanceamento. A RF mantém os parâmetros da referência anterior. As quatro candidatas de escala da MLP pequena cumprem 120 épocas. A candidata `rf_todas_etapas` ativa conjuntamente as oito etapas. Os [resultados e a discussão](output/preprocessamento_ordenado/diagnostico.md) indicam os efeitos, inclusive a perda de anomalias causada pelos filtros.
+
+Para reproduzir, use somente o `treino.csv` oficial:
+
+```powershell
+python -m pip install -r requirements-stage3-report.txt
+python -m unittest -v tests.test_preprocessamento_ordenado
+python comparar_preprocessamento_ordenado.py --dados data/raw/treino.csv
+python relatar_preprocessamento_ordenado.py
+```
+
+Na validação local em Windows, a suíte completa foi executada com `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. No PowerShell, defina essas variáveis com `$env:NOME='1'` antes de iniciar o Python. Isso mantém a configuração de uma thread numérica por processo usada nos ajustes e evita excesso de threads ao paralelizar folds. O notebook já configura essas variáveis para o executor dos experimentos.
+
+Os checkpoints em `temp/estudo_ordem/` permitem retomar os ajustes quando código, dados, ambiente e plano coincidem. As tabelas e figuras agregadas ficam em `output/preprocessamento_ordenado/`; previsões e índices por linha permanecem fora do Git. `preparar_notebook_preprocessamento.py` gera a cópia independente do notebook. O estudo preserva os resultados anteriores e fornece evidências para discutir a escolha do pipeline final.

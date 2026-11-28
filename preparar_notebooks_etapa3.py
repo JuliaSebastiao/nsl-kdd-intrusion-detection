@@ -5,6 +5,7 @@ Os notebooks continuam executáveis no Colab sem arquivos auxiliares.
 """
 
 import argparse
+import ast
 import json
 from pathlib import Path
 
@@ -68,6 +69,32 @@ def sincronizar(nome: str, *, check: bool = False) -> bool:
     if novo != original and not check:
         caminho.write_text(novo, encoding="utf-8")
     return novo == original
+
+
+def comparacoes_equivalentes(original, novo):
+    """Aceita somente a diferenca CRLF/LF das fontes Python incorporadas.
+
+    Nao muda os bytes do notebook nem a verificacao de hashes dos checkpoints.
+    Mudancas no codigo, no caminho de destino ou nos demais campos continuam
+    sendo divergencias, inclusive em checkouts com core.autocrlf=true.
+    """
+    notas = [json.loads(original), json.loads(novo)]
+    for nota in notas:
+        for celula in nota["cells"]:
+            if celula.get("cell_type") != "code" or not celula.get("id", "").startswith("fonte-"):
+                continue
+            arvore = ast.parse("".join(celula["source"]))
+            if (len(arvore.body) != 1 or not isinstance(arvore.body[0], ast.Expr)
+                    or not isinstance(arvore.body[0].value, ast.Call)):
+                return False
+            chamada = arvore.body[0].value
+            if (not isinstance(chamada.func, ast.Attribute) or chamada.func.attr != "write_bytes"
+                    or len(chamada.args) != 1 or not isinstance(chamada.args[0], ast.Constant)
+                    or not isinstance(chamada.args[0].value, bytes)):
+                return False
+            chamada.args[0].value = chamada.args[0].value.replace(b"\r\n", b"\n")
+            celula["source"] = ast.dump(arvore, include_attributes=False)
+    return notas[0] == notas[1]
 
 
 def sincronizar_comparacao(*, check=False):
@@ -275,7 +302,7 @@ revisão e interpretação acadêmica do trabalho.
                 "nbformat": 4, "nbformat_minor": 5}
     caminho = RAIZ / "03_comparacao_modelos_colab.ipynb"
     novo = json.dumps(notebook, ensure_ascii=False, indent=2) + "\n"
-    igual = caminho.exists() and caminho.read_text(encoding="utf-8") == novo
+    igual = caminho.exists() and comparacoes_equivalentes(caminho.read_text(encoding="utf-8"), novo)
     if not check and not igual:
         caminho.write_text(novo, encoding="utf-8")
     return igual
