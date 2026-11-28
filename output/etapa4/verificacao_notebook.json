@@ -1,0 +1,9 @@
+{
+  "celulas_codigo": 26,
+  "fontes_identicas": 14,
+  "graficos": 5,
+  "reajuste_final_executado": true,
+  "csv_identico_byte_a_byte": true,
+  "sha256_csv": "24637127356309b0d20856848efb4428181d7cc11fdf06791f35aeff805af1da",
+  "comparacao": "resultados registrados; não houve novo treino dos 75 ajustes"
+}

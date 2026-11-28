@@ -15,6 +15,9 @@ treino.csv
 teste_sem_rotulo.csv
 modelo_de_submissao.csv
 
+# Previsões por ID: entrega no Canvas, sem publicar linhas do teste no GitHub
+/entrega/etapa4/submissao_*.csv
+
 # Amostra de registros exportada durante o diagnostico
 /conflitos-treino.csv
 

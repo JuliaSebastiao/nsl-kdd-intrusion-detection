@@ -1,0 +1,25 @@
+{
+  "ajustes": 75,
+  "configuracoes": 15,
+  "folds": 5,
+  "registros": 58468,
+  "redes_ajustes": 30,
+  "epocas_por_rede": 120,
+  "svm_cuda_ajustes": 10,
+  "svm_cuda_status": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "matrizes_validacao_identicas": true,
+  "grupos_sem_cruzamento": true,
+  "matrizes_f1_recalculadas": true,
+  "referencia_rf_reproduzida": true
+}

@@ -2,6 +2,52 @@
 
 Projeto acadêmico da competição de IA. A primeira entrega é um relatório em PDF com o diagnóstico da base oficial do Canvas e o link para o notebook no GitHub, conforme o formato confirmado pela equipe.
 
+## Entrega final: RF escolhida e todos os modelos preservados
+
+A equipe escolheu **Random Forest com sobreamostragem 0,5**, seguindo o protocolo da ordem da professora. O [relatório final de cinco páginas](output/pdf/relatorio_final.pdf) apresenta todas as 15 configurações da reavaliação, as 19 alternativas de pré-processamento, as justificativas e a explicabilidade. Os experimentos anteriores continuam disponíveis; escolher a RF não remove os códigos ou resultados de SVM CPU/CUDA, MLP pequena, MLP profunda ou PyTorch.
+
+[![Abrir entrega final no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JuliaSebastiao/nsl-kdd-intrusion-detection/blob/main/04_entrega_final_colab.ipynb)
+
+Abra [04_entrega_final_colab.ipynb](04_entrega_final_colab.ipynb), use **Executar tudo** e forneça os três arquivos oficiais: `treino.csv`, `teste_sem_rotulo.csv` e `modelo_de_submissao.csv`. A execução padrão usa CPU e gera `submissao_3.csv`. O notebook contém todas as funções e mostra os agregados registrados dos outros modelos, identificados como resultados anteriores. Ative `REFAZER_COMPARACAO=True` e selecione GPU para repetir também os 75 ajustes completos. O [notebook 03](03_comparacao_completa_ordem_professora_colab.ipynb) continua dedicado a essa reavaliação, com GPU obrigatória.
+
+A [cópia final executada](entrega/etapa4/04_entrega_final_colab.ipynb) foi validada localmente: 26 células de código sem erros, 14 fontes idênticas e cinco gráficos. A RF foi treinada novamente pelo notebook e produziu **o mesmo CSV, byte a byte**, da execução modular. A suíte passou em **64 testes**. A instalação e o seletor de arquivos em uma sessão nova na nuvem não foram executados; a validação ocorreu em kernel local com as dependências fixadas.
+
+A submissão local fica em `entrega/etapa4/submissao_3.csv`, com 24.333 IDs na ordem original, e deve ser enviada pela equipe no Canvas. Ela é ignorada pelo Git, assim como bases, modelos serializados e checkpoints. O GitHub publica código, notebooks, gráficos e agregados. As [métricas finais e verificações](output/etapa4/diagnostico.md) distinguem validação interna das previsões do teste oficial; o gabarito e o ranking ainda não estão disponíveis.
+
+Para reproduzir localmente, com as dependências CPU de `requirements-stage3-report.txt`:
+
+```powershell
+python etapa4_final.py --acao explicar --treino data/raw/treino.csv
+python etapa4_final.py --acao final --treino data/raw/treino.csv --teste data/raw/teste_sem_rotulo.csv --modelo-submissao data/raw/modelo_de_submissao.csv
+python relatar_etapa4.py
+```
+
+`python preparar_notebook_etapa4.py` regenera a cópia independente. `python preparar_relatorio_final.py` usa ReportLab/pypdf e os agregados públicos para gerar o PDF. A importância por permutação usa três repetições nos cinco folds de validação, sem o teste oficial, e agrupa dummies por atributo. A importância por impureza segue o material de RF da disciplina.
+
+## Comparação atual — todos os modelos na ordem da professora
+
+O [notebook completo](03_comparacao_completa_ordem_professora_colab.ipynb) reúne RF, RF com pesos, SVM linear, SVM RBF em CPU e CUDA, MLP pequena, MLP profunda e rede PyTorch CUDA. São 75 ajustes nas mesmas cinco divisões por grupos, sobre 58.468 registros após deduplicação. Os hiperparâmetros foram fixados antes da execução. A comparação anterior com 69.833 registros continua preservada nas seções históricas abaixo; suas métricas pertencem a outra população.
+
+No Colab, escolha uma **GPU NVIDIA**, envie o notebook, use **Executar tudo** e forneça apenas `treino.csv`. Todas as fontes estão incorporadas. A primeira execução prepara Python 3.12.14 e ambientes separados para CPU, cuML 26.10.0 e PyTorch 2.10.0 em `temp/`. O treino completo pode levar dezenas de minutos ou mais, conforme o hardware. SVM CUDA usa diretamente `cuml.svm.SVC`, sem fallback CPU. As três redes treinam 120 épocas completas por ajuste, com retropropagação e Adam.
+
+A ordem auditada do treino é outliers → imputação → discretização → codificação → normalização → redução de atributos → seleção de instâncias → balanceamento → modelo. A referência usa mediana, ausência categórica explícita, one-hot e Z-score. Outliers, discretização, redução e ENN estão desativados conforme o estudo anterior. A comparação testa sem amostragem e oversampling de razão 0,5, além da RF com pesos sem amostragem.
+
+Na validação há somente transformações com os parâmetros aprendidos no treino, na mesma ordem. Suas linhas, índices e classes permanecem intactos: sem remoção de extremos, seleção de instâncias ou balanceamento. As matrizes de validação são idênticas nas duas versões de amostragem. Cada modelo recebe exatamente o mesmo arquivo numérico da respectiva versão; hashes, grupos e matrizes são conferidos antes da consolidação.
+
+Os [resultados completos](output/comparacao_completa/diagnostico.md) incluem F1-macro, precisão, recall e F1 por classe, TP/TN/FP/FN, FPR/FNR, especificidade, ROC-AUC, average precision, MCC, acurácia balanceada e concordância CPU/CUDA. São resultados exploratórios de validação interna. O teste oficial não tem rótulos e não é utilizado nesta comparação; a escolha aprovada e o treino para submissão estão descritos na seção de entrega final acima.
+
+A [cópia executada](entrega/etapa3/03_comparacao_completa_ordem_professora_colab.ipynb) contém as tabelas e figuras. Na validação local de 28/11/2026, os 75 ajustes reais foram concluídos, a auditoria reconstruiu os folds e recalculou as métricas, e os 60 testes então existentes passaram. Em seguida, o notebook executou suas 18 células de código sem erros, retomando esses ajustes conferidos: as 12 fontes incorporadas são idênticas às locais e as três imagens correspondem aos arquivos publicados. O seletor de upload e a instalação em uma sessão nova do Colab não foram executados na nuvem. A RF com oversampling teve a maior média de F1-macro, 0,863593, e foi posteriormente aprovada pela equipe para a etapa final.
+
+Para executar em Linux com GPU e instalar as dependências em ambientes locais isolados:
+
+```bash
+python executar_comparacao_completa.py --dados data/raw/treino.csv
+```
+
+`NSLKDD_DESTINO` no notebook permite apontar para uma pasta persistente do Drive já montado. Checkpoints, previsões, índices e matrizes por linha ficam em `temp/`, ignorado pelo Git. Dados, fontes e ambiente precisam coincidir para retomar um destino; para outro experimento, use outro diretório. Os ajustes GPU usam um lock compartilhado; não inicie dois orquestradores no mesmo destino.
+
+Para regenerar o notebook após editar as fontes, execute `python preparar_notebook_comparacao_completa.py`. O gerador confere a sintaxe das células e os bytes das fontes incorporadas. A instalação segue os pacotes [oficiais do cuML](https://docs.nvidia.com/cuml/26.10/supported_versions/) e requer [Linux ou WSL2 compatível com CUDA](https://docs.nvidia.com/datascience/install/).
+
 ## Base oficial
 
 Coloque os arquivos oficiais do Canvas em `data/raw/`: `treino.csv`, `teste_sem_rotulo.csv` e `modelo_de_submissao.csv`. A pasta e esses nomes de arquivo estão no `.gitignore`; os dados não devem ser versionados. O notebook da Etapa 1 lê apenas `data/raw/treino.csv`, usa `class` como alvo e não depende de Kaggle, internet, `nslkdd.zip`, `KDDTrain+.txt`, `attack_type` ou `difficulty`.
@@ -149,3 +195,16 @@ python relatar_preprocessamento_ordenado.py
 Na validação local em Windows, a suíte completa foi executada com `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. No PowerShell, defina essas variáveis com `$env:NOME='1'` antes de iniciar o Python. Isso mantém a configuração de uma thread numérica por processo usada nos ajustes e evita excesso de threads ao paralelizar folds. O notebook já configura essas variáveis para o executor dos experimentos.
 
 Os checkpoints em `temp/estudo_ordem/` permitem retomar os ajustes quando código, dados, ambiente e plano coincidem. As tabelas e figuras agregadas ficam em `output/preprocessamento_ordenado/`; previsões e índices por linha permanecem fora do Git. `preparar_notebook_preprocessamento.py` gera a cópia independente do notebook. O estudo preserva os resultados anteriores e fornece evidências para discutir a escolha do pipeline final.
+
+## Diagnóstico das divisões com silhueta
+
+O [diagnóstico por silhueta](output/diagnostico_divisoes/diagnostico.md) usa como dois rótulos a **origem treino** e a **origem validação interna**. Ele não executa K-means nem interpreta essas origens como as classes normal/anomaly. Usa os mesmos cinco folds por grupos do estudo deduplicado e compara referência, PCA e ANOVA, sempre com transformações ajustadas somente no treino e antes do balanceamento.
+
+Uma silhueta alta por origem sinaliza separação geométrica entre os conjuntos; não é uma nota alta para a divisão. Valores próximos de zero são compatíveis com sobreposição, sem comprovar equivalência de distribuição, ausência de vazamento ou qualidade da classificação. A seleção de atributos é aprendida no treino e aplicada aos demais conjuntos; o teste oficial não participa dessa escolha. O F1-macro de validação permanece o critério principal.
+
+```powershell
+python -m unittest -v tests.test_diagnostico_silhueta
+python diagnostico_divisoes_silhueta.py --dados data/raw/treino.csv
+```
+
+O diagnóstico usa 500 pontos por origem, três amostragens e 20 embaralhamentos de referência por amostra. As proporções de normal/anomaly são preservadas aproximadamente dentro de cada origem. As amostras/folds se sobrepõem; os desvios são descritivos e não são intervalos de confiança. Nenhuma divisão ou configuração é alterada em função da silhueta.

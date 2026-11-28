@@ -1,0 +1,52 @@
+{
+  "sha256_treino": "9713c75938ef1e9e513975f256d65a80c4b05df533d35336c67387020bf76b7f",
+  "fontes_sha256": {
+    "etapa4_final.py": "6ffd070a0c99b663a50d25af8d0f7dd50fdc4e78c8dedf0f8e010d672c8008d9",
+    "comparacao_completa_modelos.py": "4db53bf307468217e5f837e2e456aee05f42c03807a27c99431816b96e285f86",
+    "dados_etapa2.py": "ae28aa81c8aa86d42f024691a7bf9c441433e6b5c58c2466efee85b8ae2fabaf",
+    "preprocessamento_ordenado.py": "b0fad180f72f41cd1762c1a50d0cc1cc720580f17674358b2097ecafbe06ebaa",
+    "comparar_preprocessamento_ordenado.py": "10f18a859ba688deb2928220d68f0b0a1a79771c82ece8a27654d54b3e449d07",
+    "stage3_evaluation.py": "4501f918fa9f6fa8963d87281f125aa831dc528d1d9b0a573d4ba09a063d3a72",
+    "tecnicas_etapa2.py": "eae3f95d07d226e22c072fec28ce97e9407ea089d2d2b8e6afc7dd5f38537436"
+  },
+  "configuracao": {
+    "nome": "rf_final_aprovada",
+    "modelo": "random_forest",
+    "outliers": "nenhum",
+    "discretizacao": "nenhuma",
+    "codificacao": "onehot",
+    "escala": "zscore",
+    "reducao": "nenhuma",
+    "instancias": "nenhuma",
+    "balanceamento": "over_0_5",
+    "epocas": 120
+  },
+  "parametros": {
+    "n_estimators": 100,
+    "max_depth": null,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "criterion": "gini",
+    "random_state": 42,
+    "n_jobs": 1,
+    "class_weight": null
+  },
+  "versoes": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.7.2",
+    "imbalanced-learn": "0.14.1",
+    "torch": null
+  },
+  "python": "3.12.14",
+  "repeticoes": 3,
+  "semente_permutacao": 42,
+  "metodo": "permutacao conjunta das dummies por atributo original na validacao; cinco folds",
+  "folds": 5,
+  "atributos": 40,
+  "avaliacoes": 600,
+  "usa_teste_oficial": false,
+  "redefine_atributos": false,
+  "limite": "Importância específica do modelo; correlação pode diluir efeitos; não é causal. Folds e repetições são dependentes; desvio é descritivo."
+}

@@ -171,3 +171,60 @@ Na MLP de 120 épocas, Z-score obteve 0,833964, Min-Max 0,832218, escala robusta
 A sequência das oito etapas e o isolamento da validação foram verificados em testes automatizados. Também corrigimos a verificação de sincronização do notebook anterior para aceitar somente diferenças CRLF/LF nos bytes das fontes incorporadas, sem alterar seu código, saídas ou a validação dos hashes de checkpoints. Mudanças de código e de caminho de destino continuam sendo rejeitadas.
 
 Validação concluída: os 49 testes da suíte passaram com uma thread numérica por processo. O novo notebook executou suas 12 células sem erros, reutilizando os 105 ajustes conferidos; as duas imagens incorporadas correspondem aos arquivos publicados e as fontes incorporadas preservam os bytes dos módulos locais. Os 20 ajustes de MLP registram 120 épocas completas. As médias, desvios e F1 foram conferidos novamente a partir das contagens das matrizes por fold.
+
+## Silhueta das origens treino/validação, 28/11/2026
+
+A equipe propôs investigar a qualidade das divisões com a silhueta, esclarecendo que os dois grupos são treino e teste, e não normal/anomaly. Neste caso a métrica mede a separação geométrica das origens. Uma silhueta alta pode indicar diferença de distribuição; não é o objetivo de uma divisão representativa. A seleção de atributos continua sendo ajustada no treino, com as mesmas colunas aplicadas à validação e ao teste. O teste oficial permanece fora das decisões.
+
+Fizemos um diagnóstico apenas nas cinco divisões internas do treino oficial, com a população deduplicada de 58.468 linhas. Em cada fold, as transformações e PCA/ANOVA são ajustados somente no treino, sem balanceamento. Foram amostrados 500 pontos de cada origem, preservando aproximadamente as proporções de classes, com três sementes e 20 embaralhamentos dos rótulos de origem como referência descritiva. Não houve novo treino de classificadores ou alteração dos splits.
+
+As silhuetas médias por origem foram -0,000111 na referência, -0,000112 com PCA e -0,000363 com ANOVA. São próximas de zero nesta distância e amostragem; não demonstram uma separação forte e não comprovam equivalência das distribuições ou ausência de vazamento. O PCA praticamente preservou a silhueta, enquanto o F1 anterior da RF caiu de 0,863593 para 0,842978. Portanto, essa silhueta não substitui o F1 de validação para selecionar atributos. Os resultados completos estão no [diagnóstico](output/diagnostico_divisoes/diagnostico.md).
+
+Após discutir o significado da métrica, a equipe decidiu manter o protocolo de divisão por grupos e a avaliação de atributos pelo F1-macro de validação. A silhueta por origem permanece como diagnóstico complementar, sem orientar novas divisões, seleção de atributos ou adaptação ao teste oficial. Essa decisão diz respeito ao uso da silhueta; a escolha final entre sobreamostragem e pesos de classe permanece em discussão para a Etapa 4.
+
+## Reavaliação completa dos classificadores, 28/11/2026
+
+A equipe solicitou refazer os treinos e avaliações de todos os modelos, incluindo SVM em CUDA, no protocolo da professora. Fixamos as candidatas antes de executar: RF, SVM linear, SVM RBF CPU, SVM RBF CUDA, MLP pequena, MLP profunda e rede PyTorch CUDA, cada uma sem amostragem e com oversampling aleatório de razão anomaly/normal=0,5. Incluímos RF com balanced_subsample sem amostragem como controle adicional: 15 configurações, cinco folds por grupos e **75 ajustes**. Não houve nova busca de hiperparâmetros ou adaptação das divisões pelos resultados.
+
+A população é a mesma do estudo ordenado: **58.468 registros**, sendo 54.949 normais e 3.519 anomalias. A limpeza determinística e a deduplicação antecedem os folds. As oito etapas permanecem explícitas na ordem do slide; mediana, ausência categórica, one-hot e Z-score estão ativos. Remoção de outliers, discretização, redução de atributos e ENN ficam desativados conforme as ablações anteriores. Este estudo compara classificadores nessa referência; não repete toda a busca das técnicas de pré-processamento para cada algoritmo.
+
+Cada fold gera duas matrizes de treino, com e sem oversampling, e **a mesma matriz de validação**, preservando linhas, ordem e classes. Os oito identificadores de modelo/implementação consomem esses arquivos numéricos comuns, verificados por SHA256. Na validação, o caminho é imputação, discretização se ativa, codificação, normalização e projeção se ativa, exclusivamente por transform. Não há fit, eliminação de extremos, ENN ou balanceamento. Testes adicionais interceptam chamadas indevidas inclusive com as técnicas opcionais ativas. O teste oficial sem rótulos continua fora dos experimentos; na etapa final deverá receber somente as transformações ajustadas no treino oficial.
+
+A SVM RBF mantém C=10, tolerância 1e-3, float64 e max_iter=-1 nos dois backends. O gamma é calculado uma vez de cada matriz de treino e enviado como número idêntico a CPU e CUDA. A implementação CUDA usa diretamente cuml.svm.SVC, com CuPy, em Ubuntu WSL2 na RTX 2050, sem fallback CPU. Os dez ajustes registraram fit_status=0. Nas dez avaliações, CPU e CUDA tiveram nove conjuntos de previsões idênticos e um conjunto com uma previsão diferente; a diferença corresponde a um falso positivo adicional na CUDA. Margens e ROC-AUC podem diferir numericamente, mesmo quando as classes previstas são iguais.
+
+As MLPs mantêm (16,) e (64,32,16). A candidata PyTorch mantém (128,64,32,16), dropout de 0,15 após as três primeiras camadas, BCE e Adam. Os 30 ajustes de redes completaram **120 épocas cada**, sem parada antecipada, com retropropagação. As dez execuções de PyTorch usaram CUDA nativo no Windows. Bibliotecas, plataforma, parâmetros, históricos de perda, estado do solver e dispositivo efetivos estão registrados por ajuste nos resultados agregados.
+
+| Modelo/implementação | Melhor amostragem pela média de F1 | F1-macro médio ± desvio | Precisão anomaly | Recall anomaly |
+|---|---|---:|---:|---:|
+| Random Forest | Over 0,5 | 0,863593 ± 0,005100 | 71,80% | 77,25% |
+| RF com pesos | Sem | 0,861693 ± 0,005194 | 71,55% | 76,77% |
+| Rede PyTorch CUDA | Sem | 0,850215 ± 0,005790 | 71,57% | 72,14% |
+| MLP profunda | Sem | 0,845407 ± 0,003913 | 71,71% | 70,17% |
+| SVM RBF CPU | Sem | 0,839881 ± 0,005369 | 72,67% | 67,22% |
+| SVM RBF CUDA | Sem | 0,839825 ± 0,005391 | 72,65% | 67,22% |
+| MLP pequena | Over 0,5 | 0,833964 ± 0,006049 | 63,33% | 75,78% |
+| SVM linear CPU | Over 0,5 | 0,807952 ± 0,004655 | 56,86% | 73,85% |
+
+A RF com oversampling reproduziu exatamente a referência anterior do protocolo ordenado: F1-macro 0,8635926024111727. Somando as previsões de validação, foram TN=53.881, FP=1.068, FN=801 e TP=2.718. Em relação à RF ponderada, foram 17 anomalias detectadas a mais e seis falsos positivos a menos nesta rodada. A diferença média de F1 entre as duas RF é pequena, cerca de 0,0019, e não estabelece superioridade estatística. As métricas desta população não devem ser comparadas diretamente às da rodada histórica com 69.833 linhas.
+
+A sobreamostragem tem efeito específico por algoritmo: na rede PyTorch aumentou o recall médio de anomalias de 72,14% para 76,00%, mas reduziu a precisão de 71,57% para 64,94% e o F1-macro de 0,850215 para 0,839626. Na SVM RBF, o melhor F1 médio sem amostragem tem recall de 67,22%; com oversampling, o recall sobe para 76,05%, enquanto a precisão cai para 64,48%. Portanto, a técnica não foi adotada automaticamente para todas as arquiteturas.
+
+Os [resultados completos](output/comparacao_completa/diagnostico.md) incluem todas as 15 configurações, métricas por fold e por classe, matrizes de confusão, FPR/FNR, ROC-AUC, average precision, MCC e acurácia balanceada. Tempos são observacionais, pois houve processos concorrentes; ajustes GPU foram serializados por lock. Não apresentamos esses tempos como benchmark isolado de velocidade. Os solvers convergiram nos critérios registrados, a SVM linear ficou abaixo do limite e todas as redes concluíram as épocas.
+
+Uma auditoria independente reconstruiu as divisões a partir do CSV oficial, verificou grupos sem cruzamento, cobertura dos 58.468 registros uma vez por configuração, hashes dos arquivos, parâmetros dos 75 ajustes, igualdade da validação nas duas amostragens e F1 recalculado diretamente de TP/TN/FP/FN. O [registro de verificação](output/comparacao_completa/verificacao_execucao.json) preserva a síntese. A suíte completa passou em **60 testes**. Nenhum treino final em toda a base, arquivo de submissão ou escolha definitiva de modelo foi feito nesta reavaliação; essas decisões continuam no fechamento da Etapa 4.
+
+## Configuração final aprovada e preservação dos concorrentes, 28/11/2026
+
+A equipe aprovou seguir pelo protocolo da branch `feat/preprocessamento-ordem-professora` e escolheu **Random Forest com sobreamostragem 0,5**. A escolha foi posterior à reavaliação completa e mantém os parâmetros comparados: 100 árvores, Gini, sqrt, folha mínima 2, profundidade livre e semente 42. A mediana, ausência categórica, one-hot e Z-score são ajustados no treino; as demais técnicas ficam explicitamente desativadas. A decisão anterior pendente entre pesos e sobreamostragem está encerrada.
+
+A equipe também pediu que todos os outros modelos apareçam no relatório e no GitHub. Foram preservados os códigos, notebooks, resultados e gráficos das 15 configurações, incluindo SVM linear, RBF CPU e CUDA, RF ponderada, MLP pequena, MLP profunda e rede PyTorch. O relatório final contém a tabela integral das 15 configurações e outra com as 19 alternativas do protocolo ordenado. As análises históricas permanecem acessíveis separadamente, com suas populações e limitações identificadas.
+
+No treino final, aplicamos as regras fixas e a deduplicação aos 69.833 registros oficiais, usando os 58.468 únicos e os conflitos preservados. O oversampling gerou 82.423 exemplos (54.949 normais e 27.474 anomalias), com 120 entradas após codificação. Não houve novo ajuste de hiperparâmetros ou escolha de limiar usando o teste. O teste só foi lido para inferência depois de ajustar a RF e o pipeline; nenhum ID entrou no modelo e nenhum exemplo foi removido, reamostrado ou deduplicado no teste.
+
+A submissão contém exatamente 24.333 IDs na ordem original, com 23.135 previsões normal e 1.198 anomaly. Essas contagens não estimam precisão, recall ou F1 do teste oficial. O gabarito continua disponível apenas à professora. O CSV está pronto para envio no Canvas e fica fora do Git, junto com dados, checkpoints e modelo serializado.
+
+A explicabilidade segue a importância por impureza do material `Random_Forest.ipynb` e acrescenta permutação na validação interna, fundamentada na documentação oficial do scikit-learn. Foram 40 atributos, três repetições e cinco folds, totalizando 600 avaliações. As dummies de cada atributo foram permutadas em conjunto. Cada RF foi reajustada no treino e reproduziu o F1 do fold na comparação anterior. Os maiores efeitos médios apareceram em dst_bytes, protocol_type, service e hot. Importância não é causal; correlação pode diluir efeitos. Não fizemos seleção adicional de atributos com base nessas importâncias.
+
+O notebook final contém o código de todos os modelos e identifica os resultados comparativos registrados. Por padrão executa a explicabilidade e o treino final em CPU; a opção `REFAZER_COMPARACAO=True` refaz os 75 ajustes e exige GPU. A validação local executou 26 células, conferiu as 14 fontes incorporadas e cinco gráficos, reajustou a RF e gerou o mesmo CSV **byte a byte**. SHA256: `24637127356309b0d20856848efb4428181d7cc11fdf06791f35aeff805af1da`. Os 64 testes passaram. O upload/instalação em uma sessão nova do Colab não foi testado na nuvem.
+
+O relatório final tem cinco páginas e mantém a declaração de ferramenta/finalidade exigida no item 8 do enunciado. A autorização de integração dessa branch à main foi dada anteriormente; a entrega final preserva o histórico e todos os modelos. Nenhum envio no Canvas foi realizado automaticamente.
