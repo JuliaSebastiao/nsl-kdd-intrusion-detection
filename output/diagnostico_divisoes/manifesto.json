@@ -1,0 +1,34 @@
+{
+  "tipo_dados": "official_training",
+  "rotulo_da_silhueta": "origem treino/validacao interna",
+  "metrica_distancia": "euclidean",
+  "sha256_treino": "9713c75938ef1e9e513975f256d65a80c4b05df533d35336c67387020bf76b7f",
+  "registros_antes_deduplicacao": 69833,
+  "registros_apos_deduplicacao": 58468,
+  "classes": {
+    "normal": 54949,
+    "anomaly": 3519
+  },
+  "semente_folds": 42,
+  "folds": 5,
+  "por_origem": 500,
+  "repeticoes_amostragem": 3,
+  "embaralhamentos_por_amostra": 20,
+  "versoes": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.7.2",
+    "imbalanced-learn": "0.14.1"
+  },
+  "fontes_sha256": {
+    "diagnostico_divisoes_silhueta.py": "39bf38d22c73a226416b440fac97236438c62cf48e364b609fff9695555331d8",
+    "dados_etapa2.py": "ae28aa81c8aa86d42f024691a7bf9c441433e6b5c58c2466efee85b8ae2fabaf",
+    "preprocessamento_ordenado.py": "b0fad180f72f41cd1762c1a50d0cc1cc720580f17674358b2097ecafbe06ebaa",
+    "comparar_preprocessamento_ordenado.py": "10f18a859ba688deb2928220d68f0b0a1a79771c82ece8a27654d54b3e449d07",
+    "output/preprocessamento_ordenado/comparacao.csv": "68d2df3d8f44a97a5ce8cc29eae85573e722fc42b2a5c43180299a2bc27431ad"
+  },
+  "decidiu_pipeline_pela_silhueta": false,
+  "usou_teste_oficial": false,
+  "referencia_aleatoria": "Mesma matriz de distancias; permuta somente os rotulos de origem. Referencia descritiva, sem teste de hipotese ou limite universal."
+}

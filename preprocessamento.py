@@ -7,6 +7,11 @@ import pandas as pd
 
 ALVO = "class"
 COLUNAS_SUSPEITAS_LEAKAGE = ("tipo_alerta_soc", "score_ids_legado", "tempo_resposta_analista_min")
+# Exclusões já aprovadas para a futura Etapa 2; não alteram a leitura ou a EDA.
+# Não definem a referência completa: as outras colunas continuam em discussão.
+COLUNAS_EXCLUIDAS_EXPERIMENTOS = (
+    "num_outbound_cmds", "tempo_resposta_analista_min", "tipo_alerta_soc", "score_ids_legado",
+)
 # São referências herdadas para investigação de escala, não limites obrigatórios.
 LIMIARES_INVESTIGACAO = {"count": 511, "srv_count": 511, "dst_host_count": 255}
 
@@ -240,9 +245,9 @@ def verificar_redundancias(dados: pd.DataFrame) -> pd.DataFrame:
                        "redundancia_comprovada": bool(comparaveis.any() and iguais.all())})
     if {"protocolo_cod", "protocol_type"}.issubset(dados):
         pares = dados[["protocol_type", "protocolo_cod"]].dropna()
-        deterministica = pares.groupby("protocol_type").protocolo_cod.nunique().le(1).all()
+        deterministica = bool(not pares.empty and pares.groupby("protocol_type").protocolo_cod.nunique().le(1).all())
         linhas.append({"atributo": "protocolo_cod", "relacao_testada": "codificação determinística de protocol_type",
                        "linhas_comparaveis": len(pares), "correspondencias": len(pares) if deterministica else 0,
-                       "percentual_correspondencia": 100.0 if deterministica else 0.0,
+                        "percentual_correspondencia": 100.0 if deterministica else (0.0 if len(pares) else np.nan),
                        "redundancia_comprovada": bool(deterministica)})
     return pd.DataFrame(linhas)
